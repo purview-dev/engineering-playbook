@@ -65,6 +65,7 @@ is a consumer.
 | The floor still satisfies every declared target framework | `dotnet build` on each framework, and an API-compatibility check against the previous release |
 | No release number is stated in the documentation | A badge, or a link to the registry — never a number in prose |
 | A pin that must exist lives where a tool can check it | `global.json`, `Directory.Packages.props`, `.config/dotnet-tools.json` — the only place a number belongs |
+| `Directory.Packages.props` names, sorts and rationalises every group | `just versions-check`, run by `PackageVersionFileTests` over the files this repository ships |
 
 `global.json` and a tool manifest **must** name a version; that is a pin rather than a claim, and it is
 the one place a number is correct. Everything a reader copies from it is a starting point, not a target.
@@ -73,6 +74,59 @@ Deciding and checking a floor is a workflow rather than a paragraph, because it 
 hierarchy: which package depends on which, at what minimum, on which framework. That workflow is the
 `purview-component-compatibility` skill, and it ships a script that reads the dependency graph out of the
 registry instead of trusting a table.
+
+## One file, four rules
+
+`Directory.Packages.props` is where every one of these decisions is written down, so it is the file that
+rots fastest: it starts as a short list and becomes a hundred lines sorted by when each package was
+added. Four rules keep it readable, and they apply at every size:
+
+| # | Rule | The failure it prevents |
+| -- | -- | -- |
+| 1 | Every group says what it is for — a `Label`, or one comment above it. | A group nobody can name is a group nobody can move a package out of. |
+| 2 | The packages in a group are in alphabetical order, and a group with two purposes is two groups. | Unsorted, "is this declared?" means reading the whole file, and the same package gets added twice. |
+| 3 | Two packages of one product never declare the same number twice; they share a property. | A partial bump: one of the pair edited, the other left behind, restoring cleanly and failing at run time. |
+| 4 | A property covers one product, never a technology recognised in a name. | Two release cadences coupled by a property, so neither can ship without the other. |
+
+**Ownership decides what may share a property, and it is the longest prefix the package ids share — the
+product, not the publisher.** `Aspire.Npgsql.EntityFrameworkCore.PostgreSQL` belongs to Aspire, so it moves
+with `$(AspireVersion)`. `Npgsql.EntityFrameworkCore.PostgreSQL` belongs to Npgsql, so it does not — even
+though both carry "EntityFrameworkCore" in the name and both are published for the same EF Core. The same
+rule separates one publisher's products from each other: `Purview.ZodSharp` and `Purview.ValueObjects` are
+two products on two schedules, so they are two properties, and a `$(PurviewVersion)` over both would make
+every release wait for the slower one. A package that is deliberately not on its family's property — a
+prerelease, a provider a major ahead, a security pin — keeps its literal **and a comment saying why**,
+because an unexplained literal is indistinguishable from a typo and the next person will "fix" it.
+
+```xml
+<ItemGroup Label="Entity Framework Core">
+	<PackageVersion Include="Microsoft.EntityFrameworkCore" Version="$(EntityFrameworkCoreVersion)" />
+	<PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="$(EntityFrameworkCoreVersion)" />
+	<!--
+		Not a Microsoft package, so not on the property: its number tracking EF Core's is a coincidence
+		of release cadence, not an ownership.
+	-->
+	<PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="LATEST" />
+</ItemGroup>
+```
+
+Sorting, grouping and rationalising a version file is a workflow rather than a paragraph — which literal
+becomes a property, what to call it, and when a literal stays — so it is the
+`purview-central-package-management` skill, with a checker that reports each broken rule by line and a
+`--write` that sorts a group without touching the decisions.
+
+**Two halves of that enforcement, stated honestly.** The mechanical half — a group names itself, the
+items are sorted, a property is used and covers one product, a duplicate is gone — is `just
+versions-check`, and `PackageVersionFileTests` runs it over the root file, the template and the sample on
+every test run. The judgement half — whether a group's comment says *why*, and whether an exception's
+reason is real — is review, and this page does not pretend otherwise.
+
+**A finding is never fixed behind your back.** The check changes nothing and exits 1; the only edit
+`versions.mjs --write` makes is the order of a group's items. In particular, a property it reports as
+unused stays in the file until a person removes it: a version property is file-global MSBuild, so it can
+be referenced from a project file or a `Directory.Build.props` that no version file can see, and
+"unused here" is not the same claim as "unused". Deleting it would also erase the likelier explanation —
+that the `PackageVersion` which should reference it is the half that went missing.
 
 ## At your scale
 
@@ -84,6 +138,9 @@ registry instead of trusting a table.
   it, and give the floor its own job rather than a checkbox on the ordinary one.
 - **A platform.** The floor is a matrix: every supported target framework, and every component that
   declares a dependency on another. `purview-component-compatibility` exists for this row.
+- **Any of them, on the file itself.** Sorting a group and naming it costs nothing and is worth doing from
+  the first file. Splitting into many groups is worth doing when a group answers a question somebody
+  asks — "what does the test stack cost us?", "which of these moves with the SDK?" — and not before.
 
 ## See also
 

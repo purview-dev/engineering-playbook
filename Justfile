@@ -128,6 +128,22 @@ org-inventory-write *args:
     node skills/purview-org-harvest/scripts/inventory.mjs --write {{ args }}
 
 # -----------------------------------------------------------------------------
+# Dependencies
+# -----------------------------------------------------------------------------
+
+# Checks Directory.Packages.props against the four layout rules; exits 1 on a finding
+[group('Dependencies')]
+versions-check *args:
+    echo "Checking {{ BLUE }}Directory.Packages.props{{ NORMAL }}..."
+    node skills/purview-central-package-management/scripts/versions.mjs --check Directory.Packages.props templates/Directory.Packages.props samples/Directory.Packages.props {{ args }}
+
+# Sorts every group in Directory.Packages.props, then reports what still needs a decision
+[group('Dependencies')]
+versions-write *args:
+    echo "Sorting {{ BLUE }}Directory.Packages.props{{ NORMAL }}..."
+    node skills/purview-central-package-management/scripts/versions.mjs --write Directory.Packages.props templates/Directory.Packages.props samples/Directory.Packages.props {{ args }}
+
+# -----------------------------------------------------------------------------
 # System / Shell
 # -----------------------------------------------------------------------------
 

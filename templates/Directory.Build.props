@@ -14,6 +14,14 @@
 		<NamespacePrefix>Acme</NamespacePrefix>
 	</PropertyGroup>
 
+	<!--
+		OPTIONAL. The target frameworks come from the SDK's curated set - `PurviewTargetFrameworkSet`,
+		one of Latest, Current, Supported, Broad or All - which defaults to the releases still in
+		support. Declare a set here, BEFORE the import, to pin one; the SDK's own wiki lists what each
+		name currently contains, and `Broad` deliberately excludes the newest major so a library does
+		not commit to it by accident.
+	-->
+
 	<Import Sdk="Purview.BuildSdk" Project="Sdk.props" />
 
 	<!--

@@ -9,11 +9,26 @@
 		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
 	</PropertyGroup>
 
+	<!-- Version Definitions -->
+	<PropertyGroup Label="Entity Framework Core Versions">
+		<!--
+			The three EF Core packages this sample references move together, so they share one property:
+			a bump cannot be applied to two of the three.
+		-->
+		<EntityFrameworkCoreVersion>11.0.0</EntityFrameworkCoreVersion>
+	</PropertyGroup>
+
 	<ItemGroup Label="Entity Framework Core">
-		<PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.14" />
-		<PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.14" />
-		<PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.14" />
-		<PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+		<PackageVersion Include="Microsoft.EntityFrameworkCore" Version="$(EntityFrameworkCoreVersion)" />
+		<PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="$(EntityFrameworkCoreVersion)" />
+		<PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="$(EntityFrameworkCoreVersion)" />
+		<!--
+			Not a Microsoft package, so not on the property. Its first segment is Npgsql's, and Npgsql
+			ships it on its own schedule: that its version tracks EF Core's major is a coincidence of
+			release cadence, not an ownership, and pinning it to the EF Core property would turn somebody
+			else's release into a dependency of this one.
+		-->
+		<PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
 	</ItemGroup>
 
 	<ItemGroup Label="Identifier generation">
@@ -23,9 +38,10 @@
 	<ItemGroup Label="Transitive override">
 		<!--
 			Microsoft.Data.SqlClient (through the EF Core SQL Server provider) resolves
-			System.Security.Cryptography.Pkcs 9.0.11, which carries two published advisories. Pin the
-			patched 10.x package until the SQL client ships a fixed dependency.
+			System.Security.Cryptography.Pkcs 9.0.18, the LTS line rather than the one this sample
+			targets. Referencing the current package directly lifts that transitive dependency to a
+			patched, supported version; drop the reference once the SQL client ships 11.x itself.
 		-->
-		<PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
+		<PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
 	</ItemGroup>
 </Project>

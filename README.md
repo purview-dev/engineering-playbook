@@ -61,6 +61,7 @@ coding agents are enabled to work in a codebase without hand-holding.
 just build              # dotnet build (Debug)
 just test               # run the unit tests
 just lint-check         # CSharpier check
+just versions-check     # Directory.Packages.props against the four layout rules
 just samples            # build and run the standalone persistence sample
 just pipeline-pr        # restore, build, lint, test through the shared Purview.Build tool
 just scrub              # reset bin/obj, forced restore, build-server shutdown

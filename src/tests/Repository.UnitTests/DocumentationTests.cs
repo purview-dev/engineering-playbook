@@ -206,7 +206,7 @@ public sealed partial class DocumentationTests
 			if (
 				target.Length == 0
 				|| target.StartsWith("http", StringComparison.OrdinalIgnoreCase)
-				|| target.StartsWith('#')
+				|| target[0] == '#'
 				|| target.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase)
 			)
 			{
