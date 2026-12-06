@@ -11,6 +11,12 @@
 		are released together — is declared once as a property and referenced by every `PackageVersion`
 		in that family. A package with no family keeps its literal version.
 
+		Four rules hold the file to that shape, and `just versions-check` verifies all four:
+		every group names itself, the packages in a group are in alphabetical order, a family shares one
+		property, and a property covers one product. A group with two purposes is two groups — splitting
+		is what keeps the ordering rule honest. The skill behind the check is
+		skills/purview-central-package-management; the rule is on docs/wiki/foundations/Dependency-Versions.md.
+
 		The playbook ships no NuGet package, so there are no packable projects and no package
 		metadata to declare.
 	-->
@@ -52,16 +58,18 @@
 	</ItemGroup>
 	<ItemGroup Label="Testing">
 		<!-- The test packages the SDK wires into test and shared-testing projects. -->
+		<PackageVersion Include="Bogus" Version="35.6.5" />
 		<PackageVersion Include="TUnit" Version="$(TUnitVersion)" />
 		<PackageVersion Include="TUnit.Core" Version="$(TUnitVersion)" />
 		<PackageVersion Include="TUnit.Mocks" Version="$(TUnitVersion)" />
-		<PackageVersion Include="Bogus" Version="35.6.5" />
+	</ItemGroup>
+	<ItemGroup Label="Build SDK conformance">
 		<!--
 			The conformance rule sets, shipped by the build-sdk so the rules are defined once rather than
-			reimplemented in every repository. Purview.Skills.Testing validates authored skills;
-			Purview.Architecture.Testing enforces the architecture policy. They move together with the SDK.
+			reimplemented in every repository. Purview.Architecture.Testing enforces the architecture
+			policy; Purview.Skills.Testing validates authored skills. They move together with the SDK.
 		-->
-		<PackageVersion Include="Purview.Skills.Testing" Version="$(PurviewBuildSdkTestingVersion)" />
 		<PackageVersion Include="Purview.Architecture.Testing" Version="$(PurviewBuildSdkTestingVersion)" />
+		<PackageVersion Include="Purview.Skills.Testing" Version="$(PurviewBuildSdkTestingVersion)" />
 	</ItemGroup>
 </Project>

@@ -28,7 +28,7 @@ implementation whose only job is to prove the conventions compile, run, and fail
 | `src/tests/Domain.UnitTests` | Value-object behaviour; the value-object exception to `TestBuilder` |
 | `src/tests/Application.UnitTests` | The service, against a TUnit.Mocks substitute |
 | `src/tests/Architecture.UnitTests` | Assembly dependency-direction rules and the architecture policy; a wrong `ProjectReference` fails the build |
-| `src/tests/Repository.UnitTests` | The repository itself: skill conformance, documentation checks, the organisation snapshot, and the harvest script run as a subprocess |
+| `src/tests/Repository.UnitTests` | The repository itself: skill conformance, documentation checks, the organisation snapshot, the package-version rules, and the skill scripts run as subprocesses |
 | `src/tests/SharedTestingInfra` | `TestBuilder`; referenced automatically by every test project |
 | `skills/` | Authored agent skills, installable with `npx skills add purview-dev/engineering-playbook` |
 | `templates/` | Ready-to-copy starter files for a repository adopting the playbook |
@@ -91,6 +91,7 @@ build-time `.agents/` mirror outright. The skills CLI clones the git repository,
 | `skills/purview-telemetry/` | logging, tracing, metrics, and when a project is "too small" for them |
 | `skills/purview-org-harvest/` | which repository owns which convention, and how it is read at `main` before anything is adopted |
 | `skills/purview-component-compatibility/` | the lowest compatible dependency version for a published component, per target framework |
+| `skills/purview-central-package-management/` | how `Directory.Packages.props` is sorted, grouped and rationalised, and whether two packages may share a version property |
 
 Every skill carries the `purview-` prefix: skills install into one flat directory per agent, shared with
 every skill a developer has installed from anywhere, so an unprefixed name collides and the loser is
@@ -126,7 +127,12 @@ folder is installed with it. Name the other skill in prose instead.
 - **A family's package version is a property.** In `Directory.Packages.props`, a version shared by a family
   of packages — `TUnit`/`TUnit.Core`/`TUnit.Mocks` here — is declared once in a labelled `PropertyGroup` and
   referenced as `Version="$(TUnitVersion)"`, so a bump cannot be applied to half the family. A package with
-  no family, like `Bogus`, keeps its literal version inline.
+  no family, like `Bogus`, keeps its literal version inline. Four rules hold the file: every group names
+  itself, the packages in a group are sorted, a product shares one property, and a property never spans
+  two products — the product being the longest prefix the ids share, so `Npgsql.EntityFrameworkCore.PostgreSQL`
+  is Npgsql's whatever its name says, and `Purview.ZodSharp` is not `Purview.ValueObjects` whatever its
+  number says. `just versions-check` verifies them, and `just versions-write` sorts; the rules are on
+  [Dependency Versions](docs/wiki/foundations/Dependency-Versions.md).
 - **A clean build has no warnings.**
 
 ## Persistence conventions
@@ -153,6 +159,8 @@ just build              # dotnet build (Debug)
 just test               # dotnet test
 just lint-check         # CSharpier check
 just lint-fix           # CSharpier format
+just versions-check     # Directory.Packages.props against the four layout rules
+just versions-write     # sort every group, then report what still needs a decision
 just org-inventory      # drift between the organisation and .config/org-inventory.json
 just org-inventory-write # regenerate the snapshot; commit the diff with the harvest
 just samples            # build and run the standalone persistence sample

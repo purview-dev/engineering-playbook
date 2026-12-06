@@ -9,10 +9,25 @@
 		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
 	</PropertyGroup>
 
+	<!-- Version Definitions -->
+	<PropertyGroup Label="Entity Framework Core Versions">
+		<!--
+			The three EF Core packages this sample references move together, so they share one property:
+			a bump cannot be applied to two of the three.
+		-->
+		<EntityFrameworkCoreVersion>10.0.14</EntityFrameworkCoreVersion>
+	</PropertyGroup>
+
 	<ItemGroup Label="Entity Framework Core">
-		<PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.14" />
-		<PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.14" />
-		<PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.14" />
+		<PackageVersion Include="Microsoft.EntityFrameworkCore" Version="$(EntityFrameworkCoreVersion)" />
+		<PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="$(EntityFrameworkCoreVersion)" />
+		<PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="$(EntityFrameworkCoreVersion)" />
+		<!--
+			Not a Microsoft package, so not on the property. Its first segment is Npgsql's, and Npgsql
+			ships it on its own schedule: that its version tracks EF Core's major is a coincidence of
+			release cadence, not an ownership, and pinning it to the EF Core property would turn somebody
+			else's release into a dependency of this one.
+		-->
 		<PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
 	</ItemGroup>
 

@@ -37,11 +37,12 @@ silent there. Each is stated in full on its own page.
 | P2 | A GUID key strategy is chosen once per store | One provider-specific strategy, carried as context-options data and applied to every key by convention. | [GUID Key Strategy](data/Guid-Key-Strategy.md) |
 | P3 | EF Core is the persistence boundary | `DbContext` used directly, value objects mapped once, design-time and runtime options in step, migrations applied deliberately. | [EF Core Integration](data/EF-Core-Integration.md) |
 
-Enforcement is stated per rule on the linked page. Three of the eleven are enforced by the build in a way
+Enforcement is stated per rule on the linked page. Four of the eleven are enforced by the build in a way
 worth knowing at a glance: identity (rule 2) by `PurviewProjectFileNameMismatch` and the SDK's
-derivation, architecture (rule 3) by the architecture tests, and the verification tiers (rule 10) by the
-pipeline's `TestFilter`. The rest are enforced partly by the build and partly by review, and each page
-says which.
+derivation, architecture (rule 3) by the architecture tests, the verification tiers (rule 10) by the
+pipeline's `TestFilter`, and the shape of `Directory.Packages.props` (part of rule 11) by `just
+versions-check` over the files this repository ships. The rest are enforced partly by the build and
+partly by review, and each page says which.
 
 ## At your scale
 

@@ -23,6 +23,16 @@
 		Group with Label so the file reads as a short list of decisions rather than one long alphabetical
 		block. Delete the groups you do not need: the ones below are illustrative, not a required set.
 
+		Four rules hold the shape, and the playbook's `purview-central-package-management` skill checks
+		them once installed (its `versions.mjs` script, in check mode):
+		every group names itself (a Label, or a comment above it);
+		the packages in a group are in alphabetical order, which is why a group with two purposes is two
+		groups rather than one group with a comment in the middle;
+		a family shares one property, so no two packages of one product declare the same number twice;
+		a property covers one product, never a technology you recognise in a name.
+		skills/purview-central-package-management owns the workflow;
+		docs/wiki/foundations/Dependency-Versions.md states the rule.
+
 		Check these versions against the SDK's current release before you commit: they are what this
 		repository resolved on the day the file was written, not a target. Take the latest version your
 		runtime supports. If you are publishing a package rather than running an application, take the
@@ -81,26 +91,32 @@
 			TUnit.Core is what a shared testing project gets instead of the runner, TUnit.Mocks is the
 			substitute library, and Bogus is the test-data generator.
 		-->
+		<PackageVersion Include="Bogus" Version="35.6.5" />
 		<PackageVersion Include="TUnit" Version="$(TUnitVersion)" />
 		<PackageVersion Include="TUnit.Core" Version="$(TUnitVersion)" />
 		<PackageVersion Include="TUnit.Mocks" Version="$(TUnitVersion)" />
-		<PackageVersion Include="Bogus" Version="35.6.5" />
+	</ItemGroup>
+	<ItemGroup Label="Build SDK conformance">
 		<!--
 			The build-sdk's conformance rule sets, so the rules are defined once rather than reimplemented
 			here. Delete the one you do not adopt: Purview.Skills.Testing validates authored skills,
 			Purview.Architecture.Testing enforces the architecture policy.
 		-->
-		<PackageVersion Include="Purview.Skills.Testing" Version="$(PurviewBuildSdkTestingVersion)" />
 		<PackageVersion Include="Purview.Architecture.Testing" Version="$(PurviewBuildSdkTestingVersion)" />
+		<PackageVersion Include="Purview.Skills.Testing" Version="$(PurviewBuildSdkTestingVersion)" />
+	</ItemGroup>
+	<ItemGroup Label="Containers">
 		<!-- Container-backed integration suites. One module per service; the umbrella brings both backends. -->
 		<PackageVersion Include="Purview.Containers" Version="$(PurviewContainersVersion)" />
 		<PackageVersion Include="Purview.Containers.MsSql" Version="$(PurviewContainersVersion)" />
 		<PackageVersion Include="Purview.Containers.PostgreSql" Version="$(PurviewContainersVersion)" />
+	</ItemGroup>
+	<ItemGroup Label="Acceptance testing">
 		<!--
 			Acceptance suites. BDTest.TUnit is an adapter over TUnit rather than a second runner, so the
 			one-framework rule still holds; BDTest.Reporting produces the single-file HTML report.
 		-->
-		<PackageVersion Include="BDTest.TUnit" Version="$(BDTestVersion)" />
 		<PackageVersion Include="BDTest.Reporting" Version="$(BDTestVersion)" />
+		<PackageVersion Include="BDTest.TUnit" Version="$(BDTestVersion)" />
 	</ItemGroup>
 </Project>

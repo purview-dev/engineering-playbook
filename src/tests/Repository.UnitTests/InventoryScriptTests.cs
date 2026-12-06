@@ -1,5 +1,3 @@
-using System.ComponentModel;
-using System.Diagnostics;
 using System.Text.Json.Nodes;
 
 namespace Purview.EngineeringPlaybook.Repository;
@@ -10,10 +8,9 @@ namespace Purview.EngineeringPlaybook.Repository;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The script is Node, not a shell, so there is no PowerShell variant and no Bash variant to keep in
-/// step — that is the cross-platform answer, and these tests are what stop it drifting back into one.
-/// They spawn it the same way on Windows and on Linux: <c>node</c>, the script, and arguments. No
-/// shell, no <c>PATH</c> shim, no quoting rules to differ per platform.
+/// The script is Node, so <see cref="NodeScript"/> spawns it the same way on Windows and on a Linux
+/// agent: <c>node</c>, the script, and arguments. Where Node is absent, every test here skips with a
+/// reason rather than failing.
 /// </para>
 /// <para>
 /// The <c>gh</c> boundary is replaced with <c>--from</c> and <c>--details</c> rather than with a fake
@@ -21,24 +18,17 @@ namespace Purview.EngineeringPlaybook.Repository;
 /// <c>.cmd</c>, so the tests silently reached the real <c>gh</c> and asserted against sixteen live
 /// repositories. A seam that can be bypassed without failing is not a seam.
 /// </para>
-/// <para>
-/// <b>Node is a soft dependency.</b> Where it is absent the tests skip with a reason instead of
-/// failing, because a .NET pipeline should not require a JavaScript runtime in order to prove a .NET
-/// rule. It is not vacuous here: the harvest skill's own <c>just org-inventory</c> target needs it.
-/// </para>
 /// </remarks>
 public sealed class InventoryScriptTests
 {
 	/// <summary>Whether <c>node</c> can be started at all.</summary>
-	static readonly bool NodeIsAvailable = DetectNode();
+	static readonly bool NodeIsAvailable = NodeScript.IsAvailable;
 
 	/// <summary>Why the tests skip when Node is missing.</summary>
-	const string NodeMissing =
-		"node is not on PATH, so the harvest script cannot be started; the assertions were not run.";
+	const string NodeMissing = NodeScript.Missing;
 
 	/// <summary>The script under test.</summary>
-	static string ScriptPath =>
-		Path.Combine(RepositoryLayout.SkillsDirectory, "purview-org-harvest", "scripts", "inventory.mjs");
+	static string ScriptPath => NodeScript.Path("purview-org-harvest", "scripts", "inventory.mjs");
 
 	[Test]
 	public async Task Help_GivenNoRepository_PrintsTheUsage(CancellationToken cancellationToken)
@@ -203,30 +193,8 @@ public sealed class InventoryScriptTests
 	/// <param name="arguments">The script's arguments.</param>
 	/// <param name="cancellationToken">Cancels the run.</param>
 	/// <returns>The exit code and both streams.</returns>
-	static async Task<Result> RunAsync(IReadOnlyList<string> arguments, CancellationToken cancellationToken)
-	{
-		ProcessStartInfo start = new("node")
-		{
-			WorkingDirectory = RepositoryLayout.Root,
-			RedirectStandardOutput = true,
-			RedirectStandardError = true,
-			UseShellExecute = false,
-		};
-
-		start.ArgumentList.Add(ScriptPath);
-		foreach (var argument in arguments)
-		{
-			start.ArgumentList.Add(argument);
-		}
-
-		using var process = Process.Start(start) ?? throw new InvalidOperationException("node could not be started.");
-
-		var standardOutput = process.StandardOutput.ReadToEndAsync(cancellationToken);
-		var standardError = process.StandardError.ReadToEndAsync(cancellationToken);
-		await process.WaitForExitAsync(cancellationToken);
-
-		return new Result(process.ExitCode, await standardOutput, await standardError);
-	}
+	static Task<NodeScript.Result> RunAsync(IReadOnlyList<string> arguments, CancellationToken cancellationToken) =>
+		NodeScript.RunAsync(ScriptPath, arguments, RepositoryLayout.Root, cancellationToken);
 
 	/// <summary>Builds a <c>gh repo list --json</c> response.</summary>
 	/// <param name="repositories">Name, visibility and archived flag for each repository.</param>
@@ -303,42 +271,6 @@ public sealed class InventoryScriptTests
 
 		return recorded.ToJsonString();
 	}
-
-	/// <summary>Reports whether <c>node</c> can be started.</summary>
-	/// <returns>True when it runs and exits cleanly.</returns>
-	static bool DetectNode()
-	{
-		try
-		{
-			using var process = Process.Start(
-				new ProcessStartInfo("node")
-				{
-					ArgumentList = { "--version" },
-					RedirectStandardOutput = true,
-					RedirectStandardError = true,
-					UseShellExecute = false,
-				}
-			);
-
-			if (process is null)
-			{
-				return false;
-			}
-
-			process.WaitForExit();
-			return process.ExitCode == 0;
-		}
-		catch (Win32Exception)
-		{
-			return false;
-		}
-	}
-
-	/// <summary>One script run.</summary>
-	/// <param name="ExitCode">The process exit code.</param>
-	/// <param name="StandardOutput">What it wrote to stdout.</param>
-	/// <param name="StandardError">What it wrote to stderr.</param>
-	sealed record Result(int ExitCode, string StandardOutput, string StandardError);
 
 	/// <summary>A temporary directory holding the recorded input and the snapshot under test.</summary>
 	/// <remarks>

@@ -194,5 +194,6 @@ boundary. They are not part of the eleven because a stateless CLI or a pure libr
 
 `purview-architecture` for project-shape decisions, `purview-architecture-testing` for turning a
 boundary into a failing build, `purview-telemetry` and `purview-persistence` for the per-concern
-guidance, and `purview-component-compatibility` for deciding and verifying a published component's
-lowest compatible dependency versions.
+guidance, `purview-component-compatibility` for deciding and verifying a published component's lowest
+compatible dependency versions, and `purview-central-package-management` for the shape of the file those
+versions are written in.

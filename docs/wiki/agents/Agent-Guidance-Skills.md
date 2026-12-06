@@ -15,6 +15,7 @@ library, and they are the only place that guidance is written:
 | `purview-persistence` | How is data stored with EF Core, how are identifiers derived when they are known in advance, and — only when it applies — how are GUID keys generated? |
 | `purview-org-harvest` | Which repository owns which convention, and how is it read at `main` before anything is adopted? |
 | `purview-component-compatibility` | Which dependency version does a published component declare, per target framework — and how is that floor proved rather than assumed? |
+| `purview-central-package-management` | How is `Directory.Packages.props` sorted, grouped and rationalised, and may these two packages share a version property? |
 
 Two obligations fall out of that, and both are enforced only by review:
 
@@ -222,6 +223,7 @@ thing when read.
 | "Distributed app, SQL Server and PostgreSQL" | `Persistence.SqlServer` and `Persistence.PostgreSql`. An unqualified `Persistence` **only** if there is genuinely shared mapping code. GUID guidance differs per provider. |
 | "Add a second adapter for file storage" | Same project as the first if dependencies and lifecycle match; a separate `Adapters.*` project only if they diverge. |
 | Repository names a project `Infrastructure` | Flag the catch-all risk, but **do not propose a rename**. Fix wrong dependency directions; record a waiver for the name. |
+| "Bump Aspire and tidy the EF Core packages while you are there" | Two decisions, not one. `Aspire.Npgsql.EntityFrameworkCore.PostgreSQL` moves with Aspire; `Npgsql.EntityFrameworkCore.PostgreSQL` does not, whatever its number looks like. |
 
 ## At your scale
 

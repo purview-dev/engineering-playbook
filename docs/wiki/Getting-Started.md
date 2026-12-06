@@ -100,10 +100,10 @@ skill.
 		<PackageVersion Include="Microsoft.SourceLink.GitHub" Version="LATEST" />
 	</ItemGroup>
 	<ItemGroup Label="Testing">
+		<PackageVersion Include="Bogus" Version="LATEST" />
 		<PackageVersion Include="TUnit" Version="$(TUnitVersion)" />
 		<PackageVersion Include="TUnit.Core" Version="$(TUnitVersion)" />
 		<PackageVersion Include="TUnit.Mocks" Version="$(TUnitVersion)" />
-		<PackageVersion Include="Bogus" Version="LATEST" />
 	</ItemGroup>
 </Project>
 ```
@@ -135,8 +135,19 @@ Two rules keep it from becoming indirection for its own sake:
 - **Group with `Label`.** The file then reads as a short list of decisions — .NET, Purview, testing,
   everything else — rather than one long alphabetical block in which a stale version is invisible.
 
-This is a convention, not something the build checks: nothing fails if you inline every version. It is on
-the reviewer, and it is cheap to keep because the file is read far more often than it is written.
+Four rules then hold the file, and this repository checks them with `just versions-check`:
+
+| Rule | Because |
+| -- | -- |
+| Every group says what it is for | a group nobody can name is a group nobody can move a package out of |
+| The packages in a group are sorted; two purposes is two groups | unsorted, "is this declared?" means reading the file, and the same package gets added twice |
+| Two packages of one product share one property | one of the pair edited and the other not restores cleanly and fails at run time |
+| A property covers one product, never a publisher and never a technology in a name | `Npgsql.EntityFrameworkCore.PostgreSQL` is not a Microsoft package, and `Purview.ZodSharp` is not `Purview.ValueObjects`, whatever the names and numbers say |
+
+New here? Run `node skills/purview-central-package-management/scripts/versions.mjs --check` against the
+file you wrote: it names each rule by line, and `--write` sorts the groups for you. The judgement —
+whether a group's comment says *why*, and whether an exception is worth keeping — stays with the
+reviewer. See [Dependency Versions](foundations/Dependency-Versions.md).
 
 ### Step 3 — Import the SDK, and name the namespace prefix
 
