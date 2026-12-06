@@ -27,8 +27,7 @@ public sealed class SequentialGuidConvention<TProvider>(Func<IReadOnlyProperty, 
 				if (!ShouldGenerate(property))
 					continue;
 
-				var builder =
-					property.Builder
+				var builder = property.Builder
 					?? throw new InvalidOperationException(
 						$"'{property.Name}' is read-only during model finalisation."
 					);

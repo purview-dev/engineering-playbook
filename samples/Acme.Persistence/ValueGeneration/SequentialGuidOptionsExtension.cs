@@ -52,8 +52,8 @@ public sealed class SequentialGuidOptionsExtension(string strategyName, Type val
 		public override void PopulateDebugInfo(IDictionary<string, string> debugInfo)
 		{
 			debugInfo["SequentialGuid:Strategy"] = Extension.StrategyName;
-			debugInfo["SequentialGuid:ValueGenerator"] =
-				Extension.ValueGeneratorType.AssemblyQualifiedName ?? string.Empty;
+			debugInfo["SequentialGuid:ValueGenerator"] = Extension.ValueGeneratorType.AssemblyQualifiedName
+				?? string.Empty;
 		}
 	}
 }
