@@ -112,18 +112,27 @@ public sealed class InventoryScriptTests
 
 		// Arrange
 		// A merge carries forward what the file already held, so an entry a hand edit left behind
-		// would survive every regeneration. The writer must refuse instead of persisting it.
+		// would survive every regeneration. The writer must refuse instead of persisting it. The
+		// hand-edited entry names a repository the organisation does list as public - one it no longer
+		// listed would simply be dropped - and the run is narrowed so the entry is carried, not re-read.
 		using var workspace = Workspace.Create();
-		await workspace.PrepareAsync(Membership(("public-one", "PUBLIC", false)), ["public-one"], cancellationToken);
+		await workspace.PrepareAsync(
+			Membership(("public-one", "PUBLIC", false), ("public-two", "PUBLIC", false)),
+			["public-one"],
+			cancellationToken
+		);
 		await workspace.WriteSnapshotAsync(
-			Snapshot("private-one", "private"),
+			Snapshot("public-two", "private"),
 			withByteOrderMark: false,
 			cancellationToken
 		);
 		var before = await File.ReadAllBytesAsync(workspace.SnapshotPath, cancellationToken);
 
 		// Act
-		var result = await RunAsync(Replay(workspace, "--write", "--out", workspace.SnapshotPath), cancellationToken);
+		var result = await RunAsync(
+			Replay(workspace, "--write", "--repo", "public-one", "--out", workspace.SnapshotPath),
+			cancellationToken
+		);
 
 		// Assert
 		await Assert.That(result.ExitCode).IsEqualTo(1);
@@ -131,6 +140,68 @@ public sealed class InventoryScriptTests
 		await Assert
 			.That(await File.ReadAllBytesAsync(workspace.SnapshotPath, cancellationToken))
 			.IsEquivalentTo(before);
+	}
+
+	[Test]
+	public async Task Snapshot_GivenARepositoryThatLeftTheOrganisation_DropsItOnWrite(
+		CancellationToken cancellationToken
+	)
+	{
+		Skip.When(!NodeIsAvailable, NodeMissing);
+
+		// Arrange
+		// A renamed, archived or privatised repository stops being listed. Carrying its entry forward
+		// would keep a dead name citable; the nightly regeneration is what removes it.
+		using var workspace = Workspace.Create();
+		await workspace.PrepareAsync(Membership(("public-one", "PUBLIC", false)), ["public-one"], cancellationToken);
+		await workspace.WriteSnapshotAsync(
+			Snapshot("renamed-away", "public"),
+			withByteOrderMark: false,
+			cancellationToken
+		);
+
+		// Act
+		var result = await RunAsync(Replay(workspace, "--write", "--out", workspace.SnapshotPath), cancellationToken);
+
+		// Assert
+		await Assert.That(result.ExitCode).IsEqualTo(0).Because(result.StandardError);
+		var snapshot = await workspace.ReadSnapshotAsync(cancellationToken);
+		await Assert
+			.That(snapshot["repositories"]!.AsArray().Select(entry => entry!["name"]!.GetValue<string>()).ToArray())
+			.IsEquivalentTo(["public-one"]);
+	}
+
+	[Test]
+	public async Task Print_GivenANarrowedRun_DoesNotReportTheOtherRepositoriesAsGone(
+		CancellationToken cancellationToken
+	)
+	{
+		Skip.When(!NodeIsAvailable, NodeMissing);
+
+		// Arrange
+		// `--repo` narrows what is described, not what exists. Reporting every unnamed repository as
+		// "no longer public" turned a quick check of one repository into a page of false alarms.
+		using var workspace = Workspace.Create();
+		await workspace.PrepareAsync(
+			Membership(("public-one", "PUBLIC", false), ("public-two", "PUBLIC", false)),
+			["public-one"],
+			cancellationToken
+		);
+		await workspace.WriteSnapshotAsync(
+			Snapshot("public-two", "public"),
+			withByteOrderMark: false,
+			cancellationToken
+		);
+
+		// Act
+		var result = await RunAsync(
+			Replay(workspace, "--print", "--repo", "public-one", "--out", workspace.SnapshotPath),
+			cancellationToken
+		);
+
+		// Assert
+		await Assert.That(result.ExitCode).IsEqualTo(0).Because(result.StandardError);
+		await Assert.That(result.StandardOutput).DoesNotContain("no longer a public repository");
 	}
 
 	[Test]
