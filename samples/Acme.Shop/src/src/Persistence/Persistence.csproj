@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<!--
+		Persistence: implements the port Application owns. In-memory here so the sample needs no database;
+		samples/Acme.Persistence is where EF Core and the identifier conventions live. The SDK does not
+		strip `Persistence`, so its types keep the Acme.Shop.Persistence namespace.
+	-->
+	<ItemGroup>
+		<ProjectReference Include="../Application/Application.csproj" />
+	</ItemGroup>
+</Project>

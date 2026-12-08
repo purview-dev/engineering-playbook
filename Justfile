@@ -66,6 +66,13 @@ samples *args:
     echo "Running {{ BLUE }}samples/Acme.Persistence{{ NORMAL }}..."
     dotnet run --project samples/Acme.Persistence/Acme.Persistence.csproj -- {{ args }}
 
+# Builds the solution-blueprint sample, runs its tests, then runs its Worker's import
+[group('Samples')]
+samples-shop *args:
+    echo "Building and testing {{ BLUE }}samples/Acme.Shop{{ NORMAL }}..."
+    dotnet test --solution samples/Acme.Shop/src/Acme.Shop.slnx {{ args }}
+    dotnet run --project samples/Acme.Shop/src/src/Worker/Worker.csproj --no-build
+
 # Restore NuGet packages for the solution
 [group('Build and Test')]
 restore *args:
@@ -140,13 +147,13 @@ estate *args:
 [group('Dependencies')]
 versions-check *args:
     echo "Checking {{ BLUE }}Directory.Packages.props{{ NORMAL }}..."
-    node skills/purview-central-package-management/scripts/versions.mjs --check Directory.Packages.props templates/Directory.Packages.props samples/Directory.Packages.props {{ args }}
+    node skills/purview-central-package-management/scripts/versions.mjs --check Directory.Packages.props templates/Directory.Packages.props samples/Directory.Packages.props samples/Acme.Shop/Directory.Packages.props {{ args }}
 
 # Sorts every group in Directory.Packages.props, then reports what still needs a decision
 [group('Dependencies')]
 versions-write *args:
     echo "Sorting {{ BLUE }}Directory.Packages.props{{ NORMAL }}..."
-    node skills/purview-central-package-management/scripts/versions.mjs --write Directory.Packages.props templates/Directory.Packages.props samples/Directory.Packages.props {{ args }}
+    node skills/purview-central-package-management/scripts/versions.mjs --write Directory.Packages.props templates/Directory.Packages.props samples/Directory.Packages.props samples/Acme.Shop/Directory.Packages.props {{ args }}
 
 # -----------------------------------------------------------------------------
 # System / Shell

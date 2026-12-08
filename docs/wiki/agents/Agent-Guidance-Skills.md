@@ -16,6 +16,7 @@ library, and they are the only place that guidance is written:
 | `purview-org-harvest` | Which repository owns which convention, and how is it read at `main` before anything is adopted? |
 | `purview-component-compatibility` | Which dependency version does a published component declare, per target framework — and how is that floor proved rather than assumed? |
 | `purview-central-package-management` | How is `Directory.Packages.props` sorted, grouped and rationalised, and may these two packages share a version property? |
+| `purview-solution-blueprint` | What does a new solution look like — which projects, what each resolves to, which folder a type goes in, and what it is called? |
 | `purview-closed-sets` | Is this value an `enum`, a `closed` hierarchy, a union or a `[GenerateUnion]` type — and is this failure a returned case or an exception? |
 | `purview-estate-catalogue` | Which skills and packages does the whole estate publish, which does this repository already have, and how are a chosen project's skills installed — all of them, together? |
 

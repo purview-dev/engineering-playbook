@@ -1,3 +1,8 @@
+# Samples
+
+- `Acme.Shop/` — the solution blueprint, built: run it with `just samples-shop`. See its README.
+- `Acme.Persistence/` — the persistence conventions, below.
+
 # Acme persistence sample
 
 This is the complete, runnable implementation of the persistence conventions in the Engineering

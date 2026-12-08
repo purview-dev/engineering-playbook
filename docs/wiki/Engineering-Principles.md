@@ -25,6 +25,7 @@ A rule that claims enforcement it does not have is worse than no rule, because p
 | 10 | A change is verified in proportion to its risk | Checks are tiered; a pull request runs the fast tier, and the slow tier is run deliberately. | [Verification Model](foundations/Verification-Model.md) |
 | 11 | A version is a range, not a number | An application takes the latest compatible release; a published component declares the lowest compatible version per target framework, and a page shows a badge rather than a number. | [Dependency Versions](foundations/Dependency-Versions.md) |
 | 12 | A closed set is one the compiler knows | A value that is one of a fixed set of cases is an `enum`, a `closed` hierarchy, a union or a `[GenerateUnion]` type, switched over with no discard; an expected failure is a returned case, never an exception. | [Modelling Closed Sets](foundations/Modelling-Closed-Sets.md) |
+| 13 | A new solution has one shape | The prefix names the product, a project its responsibility, a folder its feature; the assembly and namespace are derived, and the identity table says what each resolves to. | [Solution Blueprint](foundations/Solution-Blueprint.md) |
 
 ### Conditional persistence rules
 

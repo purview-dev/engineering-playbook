@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<!--
+		Contracts: the wire shapes a client compiles against without taking the server. Plain DTOs, no
+		reference to Domain - the API maps between them, so a domain change is not a wire change.
+
+		The SDK strips `Contracts` from RootNamespace, so these types live in Acme.Shop.<Feature> while
+		the assembly is Acme.Shop.Contracts. The blueprint's identity table shows it.
+	-->
+</Project>

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<!--
+		Worker: a host for background work. It composes the same implementations as API through
+		Composition, which is why Composition is a project rather than code in each host.
+	-->
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="../Composition/Composition.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Extensions.Hosting" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Update="orders.csv" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+</Project>

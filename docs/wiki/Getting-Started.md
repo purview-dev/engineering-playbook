@@ -522,6 +522,7 @@ Examples](examples/Worked-Examples.md) walks the reference implementation that r
 
 ## See also
 
+- [Solution Blueprint](foundations/Solution-Blueprint.md) — what a full solution looks like once the first project has company
 - [Engineering Principles](Engineering-Principles.md)
 - [Repository Shape](foundations/Repository-Shape.md)
 - [Adopting This at Your Scale](governance/Adopting-This-At-Your-Scale.md)

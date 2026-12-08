@@ -20,9 +20,13 @@ Five rules go with the choice:
    error — a `null` argument, a broken invariant — never for input a person typed. One union per operation
    family, one small `readonly record struct` per case, each named as the fact it reports
    (`ConventionTitleMissing`, never `ConventionTitleMissingError`).
-2. **A switch over a closed set has no discard arm.** No `_`, no `default`. A struct union handles empty
-   contents with a `null` arm instead, because a default union holds nothing. The discard is what turns
-   "a new case breaks the build" back into "a new case falls through at runtime".
+2. **A switch over a closed set is a switch expression, with no discard arm.** No `_`, no `default`. A
+   struct union handles empty contents with a `null` arm instead, because a default union holds nothing.
+   The discard is what turns "a new case breaks the build" back into "a new case falls through at
+   runtime". It must be an *expression*: only a switch expression is checked for exhaustiveness, and a
+   switch statement over a union is reported by `IDE0010` instead. An included union is matched in two
+   steps — `error is OrderError inner && inner is OrderNotCancellable` — because its cases do not flatten
+   into the outer union's.
 3. **Never fake closure.** An `abstract` record with a private constructor, or a marker interface, was the
    pre-C# 15 approximation; it gives no exhaustiveness and is replaced by `closed`.
 4. **The cases of a public closed set are top-level types, in the same file as the set.** The SDK makes
@@ -38,8 +42,10 @@ Five rules go with the choice:
 value-type case is boxed on construction. That is the right trade for an error — created once, on a path
 that is about to stop — and the wrong one for a value created for every file, row or message.
 `Purview.Unions` generates the language's custom-union shape instead: typed storage and `TryGetValue`, so
-construction, `is` and `switch` do not allocate. The failure this prevents was seen in a Purview
-application whose scanning pipeline declared every per-repository and per-assertion outcome as a keyword
+construction, `is` and `switch` do not allocate. Measured in `samples/Acme.Shop`, producing and matching a two-case union
+over value types for 10,000 lines allocated 240,000 bytes with the keyword — one 24-byte box a line —
+and none with `[GenerateUnion]`; `OrderLineParserTests` asserts the zero. The failure this prevents was
+seen in a Purview application whose scanning pipeline declared every per-repository and per-assertion outcome as a keyword
 union over `readonly record struct` cases — including cases with no fields at all — and so allocated for
 each one. The [unions wiki](https://github.com/purview-dev/unions/blob/main/docs/wiki/Performance.md)
 measures the difference.
@@ -82,7 +88,7 @@ over it with no discard — removing an arm fails the build with `CS8509`; `Conv
 `Convention.Create`, `ConventionId.Create` and `ConventionCatalogue.RegisterAsync`, while a `null`
 argument to the same methods still throws. `src/` does **not** demonstrate `[GenerateUnion]`: nothing in
 the reference implementation is created on a hot path, and a generated union with no allocation to save
-would be evidence of nothing. The solution-blueprint sample in `samples/`, which has one,
+would be evidence of nothing. The [solution blueprint](Solution-Blueprint.md) sample, which has one,
 does.
 
 `src/Directory.Build.props` selects the SDK's `Latest` framework set for the reason in rule 5: the domain
@@ -119,6 +125,7 @@ The authorities, for the behaviour this page does not restate:
 
 ## See also
 
+- [Solution Blueprint](Solution-Blueprint.md) — where a union and its cases live in a project
 - [Contracts and Data Exchange](../data/Contracts-And-Data-Exchange.md) — why a wire contract stays a DTO
 - [Dependency Versions](Dependency-Versions.md) — why an application takes the latest runtime
 - [Worked Examples](../examples/Worked-Examples.md) — the reference implementation these rules describe

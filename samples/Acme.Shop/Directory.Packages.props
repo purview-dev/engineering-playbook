@@ -1,0 +1,53 @@
+<Project>
+	<!--
+		The blueprint sample's own Central Package Management file. It is nearer to the sample's projects
+		than samples/Directory.Packages.props, so MSBuild reads this one for them and the persistence
+		sample's list stays its own. The SDK sets ManagePackageVersionsCentrally; it is repeated here only
+		so the file also works when a reader copies the sample somewhere without the SDK.
+	-->
+	<PropertyGroup>
+		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+	</PropertyGroup>
+
+	<!-- Version Definitions -->
+	<PropertyGroup Label="Purview Versions">
+		<PurviewResultsVersion>2.0.0</PurviewResultsVersion>
+		<PurviewTelemetryVersion>6.0.1</PurviewTelemetryVersion>
+		<PurviewUnionsVersion>1.0.0</PurviewUnionsVersion>
+	</PropertyGroup>
+	<PropertyGroup Label="Testing Versions">
+		<TUnitVersion>1.90.6</TUnitVersion>
+	</PropertyGroup>
+
+	<!-- Packages -->
+	<ItemGroup Label="Purview">
+		<!-- Expected failures are returned values (OrderError, CancelOrderError). -->
+		<PackageVersion Include="Purview.Results" Version="$(PurviewResultsVersion)" />
+		<!-- Injected by the SDK into every project; instrumentation is source-generated. -->
+		<PackageVersion Include="Purview.Telemetry.SourceGenerator" Version="$(PurviewTelemetryVersion)" />
+		<!-- The per-line import result is a non-boxing union (LineParse). -->
+		<PackageVersion Include="Purview.Unions" Version="$(PurviewUnionsVersion)" />
+	</ItemGroup>
+	<ItemGroup Label="ASP.NET Core">
+		<PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.0" />
+	</ItemGroup>
+	<ItemGroup Label="Microsoft Extensions">
+		<PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
+		<!--
+			Injected by the SDK beside the telemetry generator. It ships from dotnet/extensions on its own
+			cadence, which is why it is ahead of Microsoft.Extensions.Hosting from the runtime.
+		-->
+		<PackageVersion Include="Microsoft.Extensions.Telemetry.Abstractions" Version="11.0.1" />
+	</ItemGroup>
+	<ItemGroup Label="Other">
+		<!-- Injected by the SDK and added to every assembly. -->
+		<PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.100" />
+	</ItemGroup>
+	<ItemGroup Label="Testing">
+		<!-- The test packages the SDK wires into test and shared-testing projects. -->
+		<PackageVersion Include="Bogus" Version="35.6.5" />
+		<PackageVersion Include="TUnit" Version="$(TUnitVersion)" />
+		<PackageVersion Include="TUnit.Core" Version="$(TUnitVersion)" />
+		<PackageVersion Include="TUnit.Mocks" Version="$(TUnitVersion)" />
+	</ItemGroup>
+</Project>

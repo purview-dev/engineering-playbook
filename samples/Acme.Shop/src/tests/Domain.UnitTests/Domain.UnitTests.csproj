@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<!-- The name is the wiring: Unit tier, and a reference to ../../src/Domain. -->
+</Project>

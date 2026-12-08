@@ -67,6 +67,7 @@ documentation itself is written.
 | Page | Answers |
 | -- | -- |
 | [Repository Shape](foundations/Repository-Shape.md) | Where a file goes, what it is called, and how a project's name becomes its namespace. |
+| [Solution Blueprint](foundations/Solution-Blueprint.md) | What a new solution looks like: every project, its assembly and namespace after the SDK strips suffixes, the folders inside it, and the names of its types. |
 | [Project Responsibilities](foundations/Project-Responsibilities.md) | What each project is for, how it is named, and what it may depend on. |
 | [Architecture as Tests](foundations/Architecture-As-Tests.md) | How the build refuses a dependency that points the wrong way. |
 | [Verification Model](foundations/Verification-Model.md) | Which checks run, in which tier, for which change. |

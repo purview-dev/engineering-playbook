@@ -9,6 +9,7 @@
   - [Engineering Principles](Engineering-Principles.md)
 - **Repository foundations**
   - [Repository Shape](foundations/Repository-Shape.md)
+  - [Solution Blueprint](foundations/Solution-Blueprint.md)
   - [Project Responsibilities](foundations/Project-Responsibilities.md)
   - [Architecture as Tests](foundations/Architecture-As-Tests.md)
   - [Verification Model](foundations/Verification-Model.md)

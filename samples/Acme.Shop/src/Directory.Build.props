@@ -1,0 +1,20 @@
+<Project>
+	<PropertyGroup>
+		<!--
+			The whole of the solution's SDK configuration. The prefix is <Organisation>.<Product>: no layer
+			word, no abbreviation. Every project's RootNamespace and AssemblyName is derived from it and
+			from the project's own short name, so `src/src/Domain/Domain.csproj` becomes Acme.Shop.Domain
+			without the prefix appearing in any project file. docs/wiki/foundations/Solution-Blueprint.md
+			lists what each project resolves to; SolutionBlueprintTests checks that list against this file.
+		-->
+		<NamespacePrefix>Acme.Shop</NamespacePrefix>
+
+		<!--
+			An application takes the newest runtime, and this one declares C# 15 unions and a closed
+			hierarchy, which compile against .NET 11 runtime types. No LangVersion: C# 15 is the default.
+		-->
+		<PurviewTargetFrameworkSet>Latest</PurviewTargetFrameworkSet>
+	</PropertyGroup>
+
+	<Import Sdk="Purview.BuildSdk" Project="Sdk.props" />
+</Project>

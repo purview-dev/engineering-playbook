@@ -34,11 +34,12 @@
 	<Import Sdk="Purview.BuildSdk" Project="Sdk.props" />
 
 	<!--
-		OPTIONAL. The SDK strips a set of layer suffixes from RootNamespace by default, so a project named
-		`Infrastructure` would declare its types in `Acme` rather than `Acme.Infrastructure`. The full list
-		is ServiceDefaults, Infrastructure, Abstractions, ClientShared, Persistence, DataAccess, Extensions,
-		Contracts, Framework, Utilities, AppHost, Helpers, Library, Common, Shared, Infra, Utils, Core, Data,
-		Host, Util, Lib, EF.
+		OPTIONAL. The SDK strips some layer suffixes from RootNamespace - Contracts, ServiceDefaults,
+		Shared, Core and Abstractions among them - so a project named `Contracts` declares its types in
+		`Acme` while its assembly stays `Acme.Contracts`. It deliberately does NOT strip Persistence,
+		AppHost or Data. The list is the SDK's and is not copied here, because a copy drifts (this file's
+		previous copy did): see the build-sdk wiki, concepts/Assembly-Name-Generation.md, "Namespace
+		stripping", and docs/wiki/foundations/Solution-Blueprint.md for what each project resolves to.
 
 		Uncomment to keep a suffix. The item MUST come after the import, because the SDK's defaults have to
 		exist before they can be removed. Removing a suffix the SDK never declared is a no-op, so this line
