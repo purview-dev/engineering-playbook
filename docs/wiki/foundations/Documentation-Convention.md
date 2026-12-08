@@ -109,7 +109,7 @@ Every content page uses the same four sections, in this order:
 | **At your scale** | What to do when the repository is smaller or larger than the one the rule came from. |
 
 `_Sidebar.md` is navigation rather than a content page. `Home.md` is the hub rather than a rule, and
-`Engineering-Principles.md` is an index: it states each of the eleven universal rules in one line, plus
+`Engineering-Principles.md` is an index: it states each universal rule in one line, plus
 the conditional persistence rules, and links to the page that states it in full, so a rule is never
 written twice.
 

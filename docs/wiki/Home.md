@@ -72,6 +72,7 @@ documentation itself is written.
 | [Verification Model](foundations/Verification-Model.md) | Which checks run, in which tier, for which change. |
 | [Documentation Convention](foundations/Documentation-Convention.md) | How the wiki is written, structured and published. |
 | [Dependency Versions](foundations/Dependency-Versions.md) | Which version to declare — the latest for an application, the lowest compatible for a published component. |
+| [Modelling Closed Sets](foundations/Modelling-Closed-Sets.md) | Whether a fixed set of cases is an `enum`, a `closed` hierarchy, a union or a `[GenerateUnion]` type, and why an expected failure is a returned case. |
 
 ## Data and persistence
 

@@ -112,7 +112,7 @@ is wrong within one release.
 `references/lowest-compatible.md` for the CI mechanics and the override patterns, and
 `references/purview-components.md` for the Purview hierarchy. The rule itself, and the application-side
 half of it, is stated in the Engineering Playbook's Dependency Versions page; the
-`purview-engineering-principles` skill summarises it as one of the eleven conventions. The shape of the
+`purview-engineering-principles` skill summarises it as one of the universal conventions. The shape of the
 file the numbers are written in — sorted, grouped, one property per product — is
 `purview-central-package-management`.
 

@@ -1,8 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<!--
-		The whole project file. The SDK supplies the target framework, language version, nullable
-		context, analyzers and assembly identity; the namespace comes from the folder name via
-		`$(NamespacePrefix)` in src/Directory.Build.props. Nothing here is packable, so there is no
-		package metadata to declare either.
+		The SDK supplies the target framework, language version, nullable context, analyzers and assembly
+		identity; the namespace comes from the folder name via `$(NamespacePrefix)` in
+		src/Directory.Build.props. Nothing here is packable, so there is no package metadata to declare.
+
+		Purview.Results is the one dependency: expected failures are values (ConventionError,
+		ConventionIdError), and its generator emits the failure helpers for each [GenerateResult] union.
+		The architecture policy allows it in Core, because it is a domain vocabulary rather than
+		infrastructure.
 	-->
+	<ItemGroup>
+		<PackageReference Include="Purview.Results" />
+	</ItemGroup>
 </Project>

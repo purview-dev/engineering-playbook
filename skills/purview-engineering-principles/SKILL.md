@@ -173,6 +173,23 @@ consumer yet — that tier arrives with the first release.
 *At your scale:* with one application there is nothing to earn yet; take the latest and let
 `dotnet list package --outdated` report the rest. The golden rule starts at the first published package.
 
+## 12. A closed set is one the compiler knows
+
+A value that is exactly one of a fixed set of cases is an `enum` (names with no data), a C# 15 `closed`
+record hierarchy (this assembly's own types), the `union` keyword (existing types, created rarely) or a
+`Purview.Unions` `[GenerateUnion]` type (created per item on a hot path, because the keyword boxes). A
+switch over it has no discard arm. An expected failure is a returned error-union case in a
+`Purview.Results` result, never an exception; a programming error still throws. A `net11.0` project sets
+no `LangVersion`, and never `preview` or `EnablePreviewFeatures`.
+
+*Enforced by:* the compiler for a missing case (`CS8509`, an error under warnings-as-errors), the SDK's
+analyzers for a public nested case (`CA1034`), and `LanguageVersionTests` for a preview opt-in in this
+repository. The choice of shape, the absence of discard arms and results-versus-exceptions are review
+obligations. The `purview-closed-sets` skill is the workflow.
+
+*At your scale:* a small CLI uses the keyword everywhere and an `enum` for names; `[GenerateUnion]` repays
+its package reference only where something is created in a loop.
+
 ## Applying these in review
 
 Three questions catch most of it:
@@ -187,7 +204,7 @@ Three questions catch most of it:
 
 Three further rules apply only when a repository actually stores data: a value known before storage is
 derived with UUIDv5, every other GUID key uses one strategy per store, and EF Core is the persistence
-boundary. They are not part of the eleven because a stateless CLI or a pure library must not inherit them.
+boundary. They are not universal because a stateless CLI or a pure library must not inherit them.
 `purview-persistence` owns them and stays silent when persistence is not real.
 
 ## Related skills

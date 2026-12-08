@@ -19,6 +19,7 @@
 //     gets its own top-level builder class.
 
 using Acme.Domain;
+using Purview.Results;
 
 namespace Acme.Builders;
 
@@ -42,8 +43,13 @@ public static class TestBuilder
 	/// </summary>
 	/// <param name="value">The slug to use; omitted generates a unique one.</param>
 	/// <returns>The identifier.</returns>
+	/// <remarks>
+	/// <c>Create</c> returns a result, because rejected input is an expected outcome. A builder only asks
+	/// for valid values, so <c>Throw()</c> — an extension in <c>Purview.Results</c> — stops the test at
+	/// this line if one is ever rejected.
+	/// </remarks>
 	public static Domain.ConventionId ConventionId(string? value = null) =>
-		Domain.ConventionId.Create(value ?? $"{Slug()}-{Faker.Random.String2(6, LowercaseAlphabet)}");
+		Domain.ConventionId.Create(value ?? $"{Slug()}-{Faker.Random.String2(6, LowercaseAlphabet)}").Throw();
 
 	/// <summary>
 	/// Creates a convention.
@@ -59,12 +65,22 @@ public static class TestBuilder
 		VerificationTier? tier = null,
 		bool? enforcedByBuild = null
 	) =>
-		Domain.Convention.Create(
-			id ?? ConventionId(),
-			title ?? Faker.Lorem.Sentence(4),
-			tier ?? Faker.Random.Enum<VerificationTier>(),
-			enforcedByBuild ?? Faker.Random.Bool()
-		);
+		Domain
+			.Convention.Create(
+				id ?? ConventionId(),
+				title ?? Faker.Lorem.Sentence(4),
+				tier ?? Faker.Random.Enum<VerificationTier>(),
+				Enforcement(enforcedByBuild ?? Faker.Random.Bool())
+			)
+			.Throw();
+
+	/// <summary>
+	/// Creates an enforcement: a named build mechanism, or a review obligation.
+	/// </summary>
+	/// <param name="byBuild">Whether a build mechanism enforces it.</param>
+	/// <returns>The enforcement.</returns>
+	public static Enforcement Enforcement(bool byBuild) =>
+		byBuild ? new EnforcedBy($"{Faker.Hacker.Noun()} check") : new ReviewObligation();
 
 	/// <summary>
 	/// Creates a convention the build refuses to let you break.

@@ -1,4 +1,5 @@
 using Purview.EngineeringPlaybook.Domain;
+using Purview.Results;
 
 namespace Purview.EngineeringPlaybook.Builders;
 
@@ -48,8 +49,14 @@ public static class TestBuilder
 	/// </summary>
 	/// <param name="value">The slug to use; omitted generates a unique one.</param>
 	/// <returns>The identifier.</returns>
+	/// <remarks>
+	/// <c>Throw()</c> is the result type's escape hatch, and a builder is the one place it belongs: a
+	/// builder only ever asks for a valid value, so a failure here is a bug in the test, and it should
+	/// stop the test at the line that caused it — with the error attached, as a
+	/// <c>ResultException&lt;TError&gt;</c> — rather than flow on as an unhandled result.
+	/// </remarks>
 	public static ConventionId ConventionId(string? value = null) =>
-		Domain.ConventionId.Create(value ?? $"{Slug()}-{Faker.Random.String2(6, LowercaseAlphabet)}");
+		Domain.ConventionId.Create(value ?? $"{Slug()}-{Faker.Random.String2(6, LowercaseAlphabet)}").Throw();
 
 	/// <summary>
 	/// Creates a convention.
@@ -65,12 +72,22 @@ public static class TestBuilder
 		VerificationTier? tier = null,
 		bool? enforcedByBuild = null
 	) =>
-		Domain.Convention.Create(
-			id ?? ConventionId(),
-			title ?? Faker.Lorem.Sentence(4),
-			tier ?? Faker.Random.Enum<VerificationTier>(),
-			enforcedByBuild ?? Faker.Random.Bool()
-		);
+		Domain
+			.Convention.Create(
+				id ?? ConventionId(),
+				title ?? Faker.Lorem.Sentence(4),
+				tier ?? Faker.Random.Enum<VerificationTier>(),
+				Enforcement(enforcedByBuild ?? Faker.Random.Bool())
+			)
+			.Throw();
+
+	/// <summary>
+	/// Creates an enforcement: a named build mechanism, or a review obligation.
+	/// </summary>
+	/// <param name="byBuild">Whether a build mechanism enforces it.</param>
+	/// <returns>The enforcement.</returns>
+	public static Enforcement Enforcement(bool byBuild) =>
+		byBuild ? new EnforcedBy($"{Faker.Hacker.Noun()} check") : new ReviewObligation();
 
 	/// <summary>
 	/// Creates a convention the build refuses to let you break.

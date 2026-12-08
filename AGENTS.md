@@ -84,7 +84,7 @@ build-time `.agents/` mirror outright. The skills CLI clones the git repository,
 
 | Skill | Answers |
 | -- | -- |
-| `skills/purview-engineering-principles/` | the eleven universal conventions, the conditional persistence rules, and whether a build or a reviewer enforces each |
+| `skills/purview-engineering-principles/` | the universal conventions, the conditional persistence rules, and whether a build or a reviewer enforces each |
 | `skills/purview-architecture/` | how many projects, which layers, where validation lives |
 | `skills/purview-architecture-testing/` | turning a boundary into a failing build |
 | `skills/purview-testing-conventions/` | TUnit, AAA, `TestBuilder`, substitutes, tiers |
@@ -93,6 +93,7 @@ build-time `.agents/` mirror outright. The skills CLI clones the git repository,
 | `skills/purview-org-harvest/` | which repository owns which convention, and how it is read at `main` before anything is adopted |
 | `skills/purview-component-compatibility/` | the lowest compatible dependency version for a published component, per target framework |
 | `skills/purview-central-package-management/` | how `Directory.Packages.props` is sorted, grouped and rationalised, and whether two packages may share a version property |
+| `skills/purview-closed-sets/` | enum, `closed` hierarchy, union or `[GenerateUnion]`; expected failures as returned cases; no discard arms; no preview switches |
 | `skills/purview-estate-catalogue/` | every skill and package the estate publishes — read from purview.dev's inventory — and installing the skills of the projects a user selects, per project, never per skill |
 
 Every skill carries the `purview-` prefix: skills install into one flat directory per agent, shared with

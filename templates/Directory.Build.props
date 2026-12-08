@@ -22,6 +22,15 @@
 		not commit to it by accident.
 	-->
 
+	<!--
+		NO LangVersion. C# 15 is the default for net11.0, and union declarations and closed hierarchies are
+		released features of it. Never set `preview` without an ADR naming the preview feature it is for,
+		and never set EnablePreviewFeatures: it marks the assembly as requiring preview features, and CA2252
+		then fires on every member a consumer touches. A project that declares a union or a closed type
+		targets net11.0, because both compile against .NET 11 runtime types.
+		See docs/wiki/foundations/Modelling-Closed-Sets.md.
+	-->
+
 	<Import Sdk="Purview.BuildSdk" Project="Sdk.props" />
 
 	<!--

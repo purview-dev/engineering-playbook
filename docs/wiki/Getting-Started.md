@@ -275,14 +275,14 @@ namespace Acme.Domain;
 public sealed class CustomerIdTests
 {
 	[Test]
-	public async Task Create_GivenAnEmptyValue_Throws()
+	public async Task Create_GivenAnEmptyValue_ReturnsMissing()
 	{
 		// Arrange
 		// Act
-		Action act = () => CustomerId.Create("");
+		var result = CustomerId.Create("");
 
 		// Assert
-		await Assert.That(act).Throws<ArgumentException>();
+		await Assert.That(result.Error is CustomerIdMissing).IsTrue();
 	}
 }
 ```

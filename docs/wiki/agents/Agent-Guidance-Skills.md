@@ -7,7 +7,7 @@ library, and they are the only place that guidance is written:
 
 | Skill | Answers |
 | -- | -- |
-| `purview-engineering-principles` | What are the eleven universal conventions and the conditional persistence rules, what does each prevent, and is it enforced by a build or by a reviewer? |
+| `purview-engineering-principles` | What are the universal conventions and the conditional persistence rules, what does each prevent, and is it enforced by a build or by a reviewer? |
 | `purview-architecture` | How much structure does this project actually need, and what do I need to know before saying? |
 | `purview-architecture-testing` | How does a boundary become a failing build rather than a review comment? |
 | `purview-testing-conventions` | How are tests written and fed — framework, structure, naming, and `TestBuilder`? |
@@ -16,6 +16,7 @@ library, and they are the only place that guidance is written:
 | `purview-org-harvest` | Which repository owns which convention, and how is it read at `main` before anything is adopted? |
 | `purview-component-compatibility` | Which dependency version does a published component declare, per target framework — and how is that floor proved rather than assumed? |
 | `purview-central-package-management` | How is `Directory.Packages.props` sorted, grouped and rationalised, and may these two packages share a version property? |
+| `purview-closed-sets` | Is this value an `enum`, a `closed` hierarchy, a union or a `[GenerateUnion]` type — and is this failure a returned case or an exception? |
 | `purview-estate-catalogue` | Which skills and packages does the whole estate publish, which does this repository already have, and how are a chosen project's skills installed — all of them, together? |
 
 Two obligations fall out of that, and both are enforced only by review:
