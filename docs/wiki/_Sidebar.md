@@ -9,11 +9,13 @@
   - [Engineering Principles](Engineering-Principles.md)
 - **Repository foundations**
   - [Repository Shape](foundations/Repository-Shape.md)
+  - [Solution Blueprint](foundations/Solution-Blueprint.md)
   - [Project Responsibilities](foundations/Project-Responsibilities.md)
   - [Architecture as Tests](foundations/Architecture-As-Tests.md)
   - [Verification Model](foundations/Verification-Model.md)
   - [Documentation Convention](foundations/Documentation-Convention.md)
   - [Dependency Versions](foundations/Dependency-Versions.md)
+  - [Modelling Closed Sets](foundations/Modelling-Closed-Sets.md)
 - **Data and persistence**
   - [Contracts and Data Exchange](data/Contracts-And-Data-Exchange.md)
   - [Well-Known Identifiers](data/Well-Known-Identifiers.md)

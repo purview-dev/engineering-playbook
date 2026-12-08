@@ -94,13 +94,15 @@ The assertion surface is small and reads as prose:
 | `await Assert.That(x).IsTypeOf<T>()` | Exact runtime type |
 | `await Assert.That(x).IsEquivalentTo(sequence)` | Sequence equality, order-independent |
 
-For an exception test, `Action` and `Func<Task>` are the two shapes; the compiler will not infer either, so
-the explicit type is required and is not a style violation:
+An exception test is for a programming error — a `null` argument, a broken invariant — because rejected
+input is a returned value ([Modelling Closed Sets](../foundations/Modelling-Closed-Sets.md)). `Action` and
+`Func<Task>` are the two shapes; the compiler will not infer either, so the explicit type is required and
+is not a style violation:
 
 ```csharp
-Action act = () => CustomerId.Create("");
+Action act = () => _ = new CustomerService(null!);
 
-await Assert.That(act).Throws<ArgumentException>();
+await Assert.That(act).Throws<ArgumentNullException>();
 ```
 
 ## Parameterised tests
@@ -114,14 +116,14 @@ case:
 [Arguments("   ")]
 [Arguments("Has Spaces")]
 [Arguments("has_underscore")]
-public async Task Create_GivenSlugThatIsNotALowercaseSlug_Throws(string value)
+public async Task Create_GivenSlugThatIsNotALowercaseSlug_ReturnsMalformed(string value)
 {
 	// Arrange
 	// Act
-	Action act = () => CustomerId.Create(value);
+	var result = CustomerId.Create(value);
 
 	// Assert
-	await Assert.That(act).Throws<ArgumentException>();
+	await Assert.That(result.Error is CustomerIdMalformed).IsTrue();
 }
 ```
 
@@ -256,11 +258,7 @@ public async Task RegisterAsync_GivenAnAlreadyRegisteredConvention_DoesNotStoreI
 	var catalogue = CreateCatalogue(repository.Object);
 
 	// Act
-	await Assert
-		.That(async () => await catalogue.RegisterAsync(
-			TestBuilder.EnforcedConvention(),
-			cancellationToken))
-		.Throws<InvalidOperationException>();
+	_ = await catalogue.RegisterAsync(TestBuilder.EnforcedConvention(), cancellationToken);
 
 	// Assert
 	repository.AddAsync(Any(), Any()).WasNeverCalled();
@@ -273,8 +271,9 @@ public async Task RegisterAsync_GivenAnAlreadyRegisteredConvention_DoesNotStoreI
   unwrapped for you.
 - `.WasCalled(Times.Once)` and `.WasNeverCalled()` are the assertions.
 
-The second `// Assert` after the `Throws` is not a mistake: the point of that test is that the exception
-was thrown *and* that nothing was written, and both are assertions about the same act.
+The duplicate is a returned `ConventionAlreadyRegistered` case rather than an exception, so the act
+discards the result and the assertion is about the interaction: nothing was written. A sibling test
+asserts the case itself.
 
 ## Test data
 
@@ -289,7 +288,7 @@ public static class TestBuilder
 	internal static Faker Faker { get; } = new();
 
 	public static Domain.ConventionId ConventionId(string? value = null) =>
-		Domain.ConventionId.Create(value ?? $"{Slug()}-{Faker.Random.String2(6, LowercaseAlphabet)}");
+		Domain.ConventionId.Create(value ?? $"{Slug()}-{Faker.Random.String2(6, LowercaseAlphabet)}").Throw();
 
 	public static Domain.Convention Convention(
 		Domain.ConventionId? id = null,
@@ -300,7 +299,7 @@ public static class TestBuilder
 			id ?? ConventionId(),
 			title ?? Faker.Lorem.Sentence(4),
 			tier ?? Faker.Random.Enum<VerificationTier>(),
-			enforcedByBuild ?? Faker.Random.Bool());
+			Enforcement(enforcedByBuild ?? Faker.Random.Bool())).Throw();
 }
 ```
 

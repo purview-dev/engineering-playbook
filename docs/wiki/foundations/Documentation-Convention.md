@@ -24,9 +24,10 @@ links first. A wiki with one page needs no folders; add a folder when a topic ha
 pages that a flat list stops being readable.
 
 **Scope.** This is the layout of a repository whose documentation is published, and `docs/wiki` is the
-folder this playbook publishes from. Of the seventeen public repositories in the organisation, thirteen
-use `docs/wiki`; `architests`, `value-objects` and `purview-dev.github.io` publish from `docs`, and
-`pm-skills` publishes no documentation folder at all, documenting itself through its skills. What the
+folder this playbook publishes from. At the last harvest every public repository publishes
+documentation, most of them from `docs/wiki`; `architests`, `value-objects` and `purview-dev.github.io`
+publish from `docs`. `.config/org-inventory.json` records each repository's folder, so the count is read
+there rather than restated here. What the
 rule requires is the part those repositories share: the documentation lives with the code it describes,
 as Markdown, with its navigation in the folder beside it. The folder name is the part that varies. Some
 repositories still carry a site configuration file from before the portal read Markdown directly; it is
@@ -108,7 +109,7 @@ Every content page uses the same four sections, in this order:
 | **At your scale** | What to do when the repository is smaller or larger than the one the rule came from. |
 
 `_Sidebar.md` is navigation rather than a content page. `Home.md` is the hub rather than a rule, and
-`Engineering-Principles.md` is an index: it states each of the eleven universal rules in one line, plus
+`Engineering-Principles.md` is an index: it states each universal rule in one line, plus
 the conditional persistence rules, and links to the page that states it in full, so a rule is never
 written twice.
 

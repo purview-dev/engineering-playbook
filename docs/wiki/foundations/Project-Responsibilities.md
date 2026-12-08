@@ -463,6 +463,7 @@ flowchart TD
 
 ## See also
 
+- [Solution Blueprint](Solution-Blueprint.md) — the catalogue assembled into one solution, with each project's assembly and namespace
 - [Architecture as Tests](Architecture-As-Tests.md) — how a dependency rule becomes a failing build
 - [EF Core Integration](../data/EF-Core-Integration.md) — what the Persistence project owns
 - [Repository Shape](Repository-Shape.md)

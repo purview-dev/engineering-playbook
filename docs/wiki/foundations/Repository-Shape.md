@@ -209,6 +209,7 @@ directories.
 
 ## See also
 
+- [Solution Blueprint](Solution-Blueprint.md) — every project of a new solution, and what each resolves to
 - [Getting Started](../Getting-Started.md)
 - [Architecture as Tests](Architecture-As-Tests.md)
 - [Documentation Convention](Documentation-Convention.md)

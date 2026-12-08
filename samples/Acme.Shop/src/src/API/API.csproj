@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+	<!--
+		API: a host. It composes the solution through Composition and maps between Contracts and the
+		domain; it holds no business rule of its own.
+	-->
+	<ItemGroup>
+		<ProjectReference Include="../Composition/Composition.csproj" />
+		<ProjectReference Include="../Contracts/Contracts.csproj" />
+	</ItemGroup>
+</Project>

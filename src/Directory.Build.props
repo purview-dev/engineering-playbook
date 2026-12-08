@@ -7,6 +7,17 @@
 			without the prefix being repeated in any project file.
 		-->
 		<NamespacePrefix>Purview.EngineeringPlaybook</NamespacePrefix>
+
+		<!--
+			The reference implementation is an application, not a published component, so it takes the
+			newest runtime (docs/wiki/foundations/Dependency-Versions.md). It also has to: its domain
+			declares C# 15 unions and a closed hierarchy, which compile against .NET 11 runtime types
+			(UnionAttribute, IUnion, IsClosedTypeAttribute) that net10.0 does not have.
+
+			No LangVersion is set. C# 15 is the default for net11.0, and `preview` would enable unshipped
+			features for no benefit (docs/wiki/foundations/Modelling-Closed-Sets.md).
+		-->
+		<PurviewTargetFrameworkSet>Latest</PurviewTargetFrameworkSet>
 	</PropertyGroup>
 
 	<Import Sdk="Purview.BuildSdk" Project="Sdk.props" />

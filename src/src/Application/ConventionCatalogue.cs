@@ -1,4 +1,5 @@
 using Purview.EngineeringPlaybook.Domain;
+using Purview.Results;
 
 namespace Purview.EngineeringPlaybook.Application;
 
@@ -23,21 +24,24 @@ public sealed class ConventionCatalogue(IConventionRepository repository)
 	/// </summary>
 	/// <param name="convention">The convention to register.</param>
 	/// <param name="cancellationToken">Cancels the operation.</param>
-	/// <returns>A task that completes when the convention is registered.</returns>
+	/// <returns>Success, or <see cref="ConventionAlreadyRegistered"/> when the identifier is in use.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="convention"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidOperationException">The identifier is already registered.</exception>
-	public async Task RegisterAsync(Convention convention, CancellationToken cancellationToken)
+	/// <remarks>
+	/// An identifier that is already in use is an outcome the caller must handle, so it is returned. A
+	/// <see langword="null"/> convention is a bug, so it is thrown.
+	/// </remarks>
+	public async Task<Result<CatalogueError>> RegisterAsync(Convention convention, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(convention);
 
 		var alreadyRegistered = await _repository.ExistsAsync(convention.Id, cancellationToken).ConfigureAwait(false);
-
 		if (alreadyRegistered)
 		{
-			throw new InvalidOperationException($"Convention '{convention.Id}' is already registered.");
+			return new ConventionAlreadyRegistered(convention.Id).AsFailure();
 		}
 
 		await _repository.AddAsync(convention, cancellationToken).ConfigureAwait(false);
+		return Result<CatalogueError>.Success();
 	}
 
 	/// <summary>

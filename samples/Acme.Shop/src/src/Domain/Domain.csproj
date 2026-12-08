@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<!-- Core: the domain model. It may depend on Shared and on nothing else of ours. -->
+	<ItemGroup>
+		<PackageReference Include="Purview.Results" />
+	</ItemGroup>
+</Project>

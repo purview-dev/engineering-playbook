@@ -55,14 +55,15 @@ const CONCERNS = new Map([
 	["build", ["pipeline", "release"]],
 	["build-sdk", ["repository shape", "analyzers and style", "MSBuild defaults", "skill authoring"]],
 	["containers", ["local dependencies in tests"]],
-	["engineering-playbook", ["the conventions themselves"]],
+	["engineering-playbook", ["the conventions themselves", "the solution blueprint", "closed sets"]],
 	["event-sourcing", ["event streams", "event storage"]],
 	["openapi-xmlcomments", ["OpenAPI from XML comments"]],
 	["pm-skills", ["skill-set design"]],
 	["purview-dev.github.io", ["the public project catalogue"]],
-	["results", ["operation outcomes"]],
+	["results", ["operation outcomes", "error unions"]],
 	["sourcegenerator-framework", ["source generator authoring"]],
 	["telemetry-sourcegenerator", ["logging", "tracing", "metrics"]],
+	["unions", ["non-boxing value unions"]],
 	["value-objects", ["validated identity types"]],
 	["zodsharp", ["TypeScript contracts from C#"]],
 ]);
@@ -267,8 +268,11 @@ const COMPARED_FIELDS = [
 	"archived",
 ];
 
-/** The differences between the organisation and the snapshot. */
-function drift(existing, observed) {
+/**
+ * The differences between the organisation and the snapshot. `publicNames` is the whole membership,
+ * not the `--repo` narrowing, so a narrowed run does not report every other repository as gone.
+ */
+function drift(existing, observed, publicNames) {
 	const findings = [];
 	const before = new Map((existing?.repositories ?? []).map((entry) => [entry.name, entry]));
 	const after = new Map(observed.map((entry) => [entry.name, entry]));
@@ -290,7 +294,7 @@ function drift(existing, observed) {
 	}
 
 	for (const name of before.keys()) {
-		if (!after.has(name)) {
+		if (!publicNames.has(name)) {
 			findings.push(`${name}: in the snapshot but no longer a public repository`);
 		}
 	}
@@ -380,10 +384,10 @@ function main() {
 	const existing = readSnapshot(snapshotPath);
 
 	let observed = readMembership(options.from);
+	const publicNames = new Set(observed.map((repository) => repository.name));
 	if (options.repos.length > 0) {
-		const known = new Set(observed.map((repository) => repository.name));
 		for (const name of options.repos) {
-			if (!known.has(name)) {
+			if (!publicNames.has(name)) {
 				throw new Error(
 					`'${name}' is not a public, non-archived ${ORG} repository. ` +
 						`Run without --repo to include all ${observed.length}.`,
@@ -401,6 +405,15 @@ function main() {
 		const merged = new Map((existing?.repositories ?? []).map((entry) => [entry.name, entry]));
 		for (const entry of described) {
 			merged.set(entry.name, entry);
+		}
+
+		// An entry for a repository the organisation no longer lists as public and unarchived is
+		// dropped, so a regeneration - the nightly harvest's included - is also how a renamed or
+		// archived repository leaves the snapshot rather than lingering until someone notices.
+		for (const name of [...merged.keys()]) {
+			if (!publicNames.has(name)) {
+				merged.delete(name);
+			}
 		}
 
 		const written = snapshotOf(
@@ -428,7 +441,7 @@ function main() {
 		return;
 	}
 
-	const findings = drift(existing, described);
+	const findings = drift(existing, described, publicNames);
 	const age = ageInDays(existing?.fetchedAt);
 
 	console.log(`${ORG}: ${observed.length} public, non-archived repositories at ${BRANCH}`);

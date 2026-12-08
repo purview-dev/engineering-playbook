@@ -1,6 +1,6 @@
 # Engineering Principles
 
-These are the eleven universal rules the Purview repositories are held to, plus the conditional persistence
+These are the universal rules the Purview repositories are held to, plus the conditional persistence
 rules below them. This page is an index: each rule is stated once, in full, on the page named beside it.
 That page carries the failure the rule prevents, the mechanism that makes it true, and what a smaller
 repository does instead — so a rule is never written twice and the two copies cannot disagree. Where a
@@ -24,6 +24,8 @@ A rule that claims enforcement it does not have is worse than no rule, because p
 | 9 | An agent is a reader with no memory | A repository states its purpose, layout and conventions in `AGENTS.md`; nothing important is discoverable only from the code. | [Agent Enablement](agents/Agent-Enablement.md) |
 | 10 | A change is verified in proportion to its risk | Checks are tiered; a pull request runs the fast tier, and the slow tier is run deliberately. | [Verification Model](foundations/Verification-Model.md) |
 | 11 | A version is a range, not a number | An application takes the latest compatible release; a published component declares the lowest compatible version per target framework, and a page shows a badge rather than a number. | [Dependency Versions](foundations/Dependency-Versions.md) |
+| 12 | A closed set is one the compiler knows | A value that is one of a fixed set of cases is an `enum`, a `closed` hierarchy, a union or a `[GenerateUnion]` type, switched over with no discard; an expected failure is a returned case, never an exception. | [Modelling Closed Sets](foundations/Modelling-Closed-Sets.md) |
+| 13 | A new solution has one shape | The prefix names the product, a project its responsibility, a folder its feature; the assembly and namespace are derived, and the identity table says what each resolves to. | [Solution Blueprint](foundations/Solution-Blueprint.md) |
 
 ### Conditional persistence rules
 
@@ -37,11 +39,12 @@ silent there. Each is stated in full on its own page.
 | P2 | A GUID key strategy is chosen once per store | One provider-specific strategy, carried as context-options data and applied to every key by convention. | [GUID Key Strategy](data/Guid-Key-Strategy.md) |
 | P3 | EF Core is the persistence boundary | `DbContext` used directly, value objects mapped once, design-time and runtime options in step, migrations applied deliberately. | [EF Core Integration](data/EF-Core-Integration.md) |
 
-Enforcement is stated per rule on the linked page. Four of the eleven are enforced by the build in a way
+Enforcement is stated per rule on the linked page. Five of them are enforced by the build in a way
 worth knowing at a glance: identity (rule 2) by `PurviewProjectFileNameMismatch` and the SDK's
 derivation, architecture (rule 3) by the architecture tests, the verification tiers (rule 10) by the
 pipeline's `TestFilter`, and the shape of `Directory.Packages.props` (part of rule 11) by `just
-versions-check` over the files this repository ships. The rest are enforced partly by the build and
+versions-check` over the files this repository ships, and the completeness of a switch over a closed set
+(rule 12) by the compiler. The rest are enforced partly by the build and
 partly by review, and each page says which.
 
 ## At your scale

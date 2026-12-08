@@ -67,11 +67,13 @@ documentation itself is written.
 | Page | Answers |
 | -- | -- |
 | [Repository Shape](foundations/Repository-Shape.md) | Where a file goes, what it is called, and how a project's name becomes its namespace. |
+| [Solution Blueprint](foundations/Solution-Blueprint.md) | What a new solution looks like: every project, its assembly and namespace after the SDK strips suffixes, the folders inside it, and the names of its types. |
 | [Project Responsibilities](foundations/Project-Responsibilities.md) | What each project is for, how it is named, and what it may depend on. |
 | [Architecture as Tests](foundations/Architecture-As-Tests.md) | How the build refuses a dependency that points the wrong way. |
 | [Verification Model](foundations/Verification-Model.md) | Which checks run, in which tier, for which change. |
 | [Documentation Convention](foundations/Documentation-Convention.md) | How the wiki is written, structured and published. |
 | [Dependency Versions](foundations/Dependency-Versions.md) | Which version to declare — the latest for an application, the lowest compatible for a published component. |
+| [Modelling Closed Sets](foundations/Modelling-Closed-Sets.md) | Whether a fixed set of cases is an `enum`, a `closed` hierarchy, a union or a `[GenerateUnion]` type, and why an expected failure is a returned case. |
 
 ## Data and persistence
 

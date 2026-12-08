@@ -1,0 +1,127 @@
+name: Org harvest
+
+# Nightly: regenerate the organisation snapshot from purview-dev at main, build and test against it,
+# and open (or update) one pull request when anything other than the timestamp changed. The run is
+# also the repository's scheduled build: the unit suite runs every night against main, so a break
+# caused by something outside this repository - a renamed repository, an SDK release, a skill folder
+# that moved - shows up the next morning rather than on the next unrelated pull request.
+#
+# It runs an hour after purview.dev's own upstream refresh (02:23 UTC). The site publishes the
+# estate's skills and packages as /inventory.json, and the purview-estate-catalogue skill reads it
+# there; this repository keeps no copy of that data. The snapshot is only the offline record the
+# citation test checks names against.
+#
+# The pull request is never merged here. The snapshot being current is a review obligation
+# (docs/wiki/governance/Cross-Repository-Harvest.md); this workflow makes that obligation a pull
+# request a person can read, rather than a command somebody has to remember to run.
+
+on:
+  schedule:
+    # 03:17 UTC: off the hour, and after purview.dev's 02:23 upstream refresh.
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: org-harvest
+  cancel-in-progress: false
+
+jobs:
+  harvest:
+    name: Harvest, build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+      SNAPSHOT: .config/org-inventory.json
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # The scripts are dependency-free Node; the version matches the shared build workflow's default
+      # rather than whatever the runner image happens to carry.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+
+      # The one implementation of "install what global.json pins", shared with every Purview workflow.
+      - uses: purview-dev/build/actions/dotnet-sdk@main
+
+      # The drift report is read before the write, so the pull request body says what changed in
+      # words rather than as a JSON diff.
+      - name: Report the drift
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node skills/purview-org-harvest/scripts/inventory.mjs --print | tee "$RUNNER_TEMP/drift.txt"
+
+      - name: Regenerate the snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node skills/purview-org-harvest/scripts/inventory.mjs --write
+
+      # fetchedAt changes on every run, so a raw diff would open a pull request every night. The
+      # comparison drops it and compares what is left.
+      - name: Decide whether anything changed
+        id: change
+        run: |
+          git show "HEAD:$SNAPSHOT" > "$RUNNER_TEMP/before.json" 2>/dev/null || echo '{}' > "$RUNNER_TEMP/before.json"
+          changed=false
+          if ! node -e '
+            const fs = require("fs");
+            const strip = (path) => { const document = JSON.parse(fs.readFileSync(path, "utf8")); delete document.fetchedAt; return JSON.stringify(document); };
+            process.exit(strip(process.argv[1]) === strip(process.argv[2]) ? 0 : 1);
+          ' "$RUNNER_TEMP/before.json" "$SNAPSHOT"; then
+            changed=true
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "Anything other than fetchedAt changed: $changed"
+
+      - name: Restore the local tools
+        run: dotnet tool restore
+
+      # The same filter the PR gate uses (.config/purview-build.json). Run every night whether or not
+      # the snapshot changed: this is the scheduled build.
+      - name: Build and test
+        run: >-
+          dotnet test --solution src/EngineeringPlaybook.slnx --configuration Release
+          --treenode-filter "/*/*/*/*[Category=Unit]"
+
+      - name: Check formatting
+        run: dotnet csharpier check .
+
+      - name: Write the pull request body
+        if: steps.change.outputs.changed == 'true'
+        run: |
+          {
+            echo "The nightly harvest re-read every public, non-archived purview-dev repository at main."
+            echo
+            echo "The snapshot ($SNAPSHOT) was regenerated, and the unit suite passed against it in this"
+            echo "run. Review the drift below: a new repository, a renamed one or a new skill folder is a"
+            echo "decision, not just data."
+            echo
+            echo '```text'
+            cat "$RUNNER_TEMP/drift.txt"
+            echo '```'
+          } > "$RUNNER_TEMP/body.md"
+
+      # A pull request opened with GITHUB_TOKEN does not trigger other workflows, so pr.yml - the
+      # required check - would never report and the pull request could never merge. ORG_HARVEST_TOKEN
+      # (a GitHub App installation token or a fine-grained token with contents and pull-requests write
+      # on this repository) is what lets the PR gate run. Without it the fallback still opens the pull
+      # request, and a maintainer re-runs the gate by pushing to the branch.
+      - name: Open or update the pull request
+        if: steps.change.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          token: ${{ secrets.ORG_HARVEST_TOKEN || github.token }}
+          branch: chore/org-harvest
+          delete-branch: true
+          add-paths: .config/org-inventory.json
+          commit-message: "chore(harvest): refresh the organisation snapshot"
+          title: "chore(harvest): refresh the organisation snapshot"
+          body-path: ${{ runner.temp }}/body.md
+          labels: harvest

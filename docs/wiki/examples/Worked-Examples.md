@@ -82,14 +82,14 @@ public sealed record ConventionId
 
 	public string Value { get; }
 
-	public static ConventionId Create(string value)
+	public static Result<ConventionId, ConventionIdError> Create(string? value)
 	{
 		if (string.IsNullOrWhiteSpace(value))
 		{
-			throw new ArgumentException("A convention identifier cannot be empty.", nameof(value));
+			return new ConventionIdMissing().AsFailure<ConventionId>();
 		}
 
-		// ... length, leading/trailing hyphen, and per-character checks ...
+		// ... too long, and not a lowercase hyphenated slug, are their own cases ...
 
 		return new ConventionId(value);
 	}
@@ -108,50 +108,84 @@ public sealed record ConventionId
 }
 ```
 
-Three details are deliberate:
+Four details are deliberate:
 
 - **The constructor is private.** The only doors are `Create` and `Hydrate`, so there is no path into the
   type that skips the rules.
+- **`Create` returns a result; `Hydrate` throws.** A value `Create` rejects came from a person, so the
+  rejection is an expected outcome and is returned as a `ConventionIdError` case the caller must handle.
+  An empty value reaching `Hydrate` came from a bug, so it is thrown. That is the line
+  [Modelling Closed Sets](../foundations/Modelling-Closed-Sets.md) draws.
 - **`Hydrate` is not `Create` with a flag.** It rejects only the value that cannot possibly be valid — null
-  or whitespace — and trusts everything else. That is the whole contract: a hydrated value already came
-  through a trusted boundary, and re-validating it would turn a data problem into a crash somewhere
-  unrelated.
+  or whitespace — and trusts everything else. A hydrated value already came through a trusted boundary,
+  and re-validating it would turn a data problem into a crash somewhere unrelated.
 - **It is a `record`.** Equality is by value, which is what makes it usable as a dictionary key and in an
   assertion.
 
+The errors are a C# 15 union, one small record per case, named as the fact each reports:
+
+```csharp
+[GenerateResult]
+public readonly union ConventionIdError(ConventionIdMissing, ConventionIdTooLong, ConventionIdMalformed);
+
+public readonly record struct ConventionIdMissing;
+
+public readonly record struct ConventionIdTooLong(int Length);
+
+public readonly record struct ConventionIdMalformed(string Value);
+```
+
 `Convention` adds the aggregate rules — a title that is non-empty, trimmed, and no longer than
-`MaxTitleLength` — and carries `EnforcedByBuild`, which is the playbook's own distinction between a rule the
-build refuses to let you break and a rule a reviewer has to notice.
+`MaxTitleLength`, each rejection a `ConventionError` case — and carries `Enforcement`, the playbook's
+own distinction between a rule the build refuses to let you break and a rule a reviewer has to notice.
+That distinction is a closed set, so it is a C# 15 `closed` record:
+
+```csharp
+public closed record Enforcement
+{
+	public string Describe() =>
+		this switch
+		{
+			EnforcedBy enforced => $"enforced by {enforced.Mechanism}",
+			ReviewObligation => "a review obligation",
+		};
+}
+
+public sealed record EnforcedBy(string Mechanism) : Enforcement;
+
+public sealed record ReviewObligation : Enforcement;
+```
+
+The switch has no discard arm. A third kind of enforcement would fail the build at `Describe` — and at
+every other switch over it — until each one handled it.
 
 ## The application layer
 
 `ConventionCatalogue` holds the rules and nothing else:
 
 ```csharp
-public sealed class ConventionCatalogue
+public sealed class ConventionCatalogue(IConventionRepository repository)
 {
-	readonly IConventionRepository _repository;
+	readonly IConventionRepository _repository = repository ?? throw new ArgumentNullException(nameof(repository));
 
-	public ConventionCatalogue(IConventionRepository repository) =>
-		_repository = repository ?? throw new ArgumentNullException(nameof(repository));
-
-	public async Task RegisterAsync(Convention convention, CancellationToken cancellationToken)
+	public async Task<Result<CatalogueError>> RegisterAsync(Convention convention, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(convention);
 
-		var alreadyRegistered = await _repository
-			.ExistsAsync(convention.Id, cancellationToken)
-			.ConfigureAwait(false);
-
+		var alreadyRegistered = await _repository.ExistsAsync(convention.Id, cancellationToken).ConfigureAwait(false);
 		if (alreadyRegistered)
 		{
-			throw new InvalidOperationException($"Convention '{convention.Id}' is already registered.");
+			return new ConventionAlreadyRegistered(convention.Id).AsFailure();
 		}
 
 		await _repository.AddAsync(convention, cancellationToken).ConfigureAwait(false);
+		return Result<CatalogueError>.Success();
 	}
 }
 ```
+
+A duplicate identifier is an outcome the caller handles, so it is a `CatalogueError` case in a value-less
+`Result<CatalogueError>`; a `null` convention is a bug, so it still throws.
 
 Note the absence of a database, an ORM, a logger and a configuration object. The class depends on one
 interface, which is why its tests need no infrastructure — and why the architecture rules can be strict
@@ -192,22 +226,20 @@ test that proves what `Create` rejects has to name the rejected input itself:
 
 ```csharp
 [Test]
-[Arguments("")]
-[Arguments("   ")]
 [Arguments("Build-Enforced")]
 [Arguments("build_enforced")]
 [Arguments("-leading-hyphen")]
 [Arguments("trailing-hyphen-")]
 [Arguments("has a space")]
 [Arguments("has.a.dot")]
-public async Task Create_GivenSlugThatIsNotALowercaseSlug_Throws(string value)
+public async Task Create_GivenSlugThatIsNotALowercaseSlug_ReturnsMalformed(string value)
 {
 	// Arrange
 	// Act
-	Action act = () => ConventionId.Create(value);
+	var result = ConventionId.Create(value);
 
 	// Assert
-	await Assert.That(act).Throws<ArgumentException>();
+	await Assert.That(result.Error is ConventionIdMalformed { Value: var rejected } && rejected == value).IsTrue();
 }
 ```
 
@@ -227,11 +259,7 @@ public async Task RegisterAsync_GivenAnAlreadyRegisteredConvention_DoesNotStoreI
 	var catalogue = CreateCatalogue(repository.Object);
 
 	// Act
-	await Assert
-		.That(async () => await catalogue.RegisterAsync(
-			TestBuilder.EnforcedConvention(),
-			cancellationToken))
-		.Throws<InvalidOperationException>();
+	_ = await catalogue.RegisterAsync(TestBuilder.EnforcedConvention(), cancellationToken);
 
 	// Assert
 	repository.AddAsync(Any(), Any()).WasNeverCalled();
@@ -259,19 +287,25 @@ repository, and that a reviewer would otherwise have to remember, belongs in a t
 contract is the interesting part:
 
 ```csharp
-public static Domain.Convention Convention(
-	Domain.ConventionId? id = null,
+public static Convention Convention(
+	ConventionId? id = null,
 	string? title = null,
 	VerificationTier? tier = null,
-	bool? enforcedByBuild = null) =>
-	Domain.Convention.Create(
-		id ?? ConventionId(),
-		title ?? Faker.Lorem.Sentence(4),
-		tier ?? Faker.Random.Enum<VerificationTier>(),
-		enforcedByBuild ?? Faker.Random.Bool());
+	bool? enforcedByBuild = null
+) =>
+	Domain
+		.Convention.Create(
+			id ?? ConventionId(),
+			title ?? Faker.Lorem.Sentence(4),
+			tier ?? Faker.Random.Enum<VerificationTier>(),
+			Enforcement(enforcedByBuild ?? Faker.Random.Bool())
+		)
+		.Throw();
 ```
 
-An omitted argument is generated; a supplied argument is used exactly. A test therefore reads as a list of
+`Throw()` — an extension in the `Purview.Results` namespace — is the result type's escape hatch, and a
+builder is where it belongs: a builder only asks for valid values, so a failure is a bug in the test and
+should stop it at that line. An omitted argument is generated; a supplied argument is used exactly. A test therefore reads as a list of
 the values it actually cares about, and everything else is realistic without the test saying so.
 
 ## How it is enforced

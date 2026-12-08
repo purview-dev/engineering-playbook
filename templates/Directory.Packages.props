@@ -55,6 +55,7 @@
 			property would have to lie about whichever one is older.
 		-->
 		<PurviewArchitectureTestingVersion>1.2.1</PurviewArchitectureTestingVersion>
+		<PurviewResultsVersion>2.0.0</PurviewResultsVersion>
 		<PurviewSkillsTestingVersion>2.2.2</PurviewSkillsTestingVersion>
 		<PurviewTelemetryVersion>6.0.1</PurviewTelemetryVersion>
 	</PropertyGroup>
@@ -76,6 +77,8 @@
 
 	<!-- Packages -->
 	<ItemGroup Label="Purview">
+		<!-- Expected failures are returned values: docs/wiki/foundations/Modelling-Closed-Sets.md. -->
+		<PackageVersion Include="Purview.Results" Version="$(PurviewResultsVersion)" />
 		<!-- Injected by the SDK. Turn it off per repository with <ExcludePurviewTelemetry>true</ExcludePurviewTelemetry>
 		     before the SDK import if you do not want it. -->
 		<PackageVersion Include="Purview.Telemetry.SourceGenerator" Version="$(PurviewTelemetryVersion)" />

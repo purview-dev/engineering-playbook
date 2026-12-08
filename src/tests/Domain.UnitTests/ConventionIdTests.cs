@@ -32,42 +32,78 @@ public sealed class ConventionIdTests
 		string slug = new('a', ConventionId.MaxLength);
 
 		// Act
-		var id = ConventionId.Create(slug);
+		var result = ConventionId.Create(slug);
 
 		// Assert
-		await Assert.That(id.Value.Length).IsEqualTo(ConventionId.MaxLength);
+		await Assert.That(result.IsSuccess).IsTrue();
+		await Assert.That(result.Value.Value.Length).IsEqualTo(ConventionId.MaxLength);
 	}
 
 	[Test]
 	[Arguments("")]
 	[Arguments("   ")]
+	[Arguments(null)]
+	public async Task Create_GivenNoValue_ReturnsMissing(string? value)
+	{
+		// Arrange
+		// Act
+		var result = ConventionId.Create(value);
+
+		// Assert
+		await Assert.That(result.IsFailure).IsTrue();
+		await Assert.That(result.Error is ConventionIdMissing).IsTrue();
+	}
+
+	[Test]
 	[Arguments("Build-Enforced")]
 	[Arguments("build_enforced")]
 	[Arguments("-leading-hyphen")]
 	[Arguments("trailing-hyphen-")]
 	[Arguments("has a space")]
 	[Arguments("has.a.dot")]
-	public async Task Create_GivenSlugThatIsNotALowercaseSlug_Throws(string value)
+	public async Task Create_GivenSlugThatIsNotALowercaseSlug_ReturnsMalformed(string value)
 	{
 		// Arrange
 		// Act
-		void Act() => ConventionId.Create(value);
+		var result = ConventionId.Create(value);
 
 		// Assert
-		await Assert.That(Act).Throws<ArgumentException>();
+		// The rejected value travels with the error, so a caller can say what was wrong without parsing
+		// a message.
+		await Assert.That(result.Error is ConventionIdMalformed { Value: var rejected } && rejected == value).IsTrue();
 	}
 
 	[Test]
-	public async Task Create_GivenSlugLongerThanTheMaximum_Throws()
+	public async Task Create_GivenSlugLongerThanTheMaximum_ReturnsTooLong()
 	{
 		// Arrange
 		string slug = new('a', ConventionId.MaxLength + 1);
 
 		// Act
-		void Act() => ConventionId.Create(slug);
+		var result = ConventionId.Create(slug);
 
 		// Assert
-		await Assert.That(Act).Throws<ArgumentException>();
+		await Assert.That(result.Error is ConventionIdTooLong { Length: ConventionId.MaxLength + 1 }).IsTrue();
+	}
+
+	[Test]
+	public async Task Create_GivenARejectedValue_IsHandledExhaustivelyByItsCases()
+	{
+		// Arrange
+		var result = ConventionId.Create("Not A Slug");
+
+		// Act
+		// No discard arm: a fourth ConventionIdError case would make this test fail to compile, which is
+		// the guarantee a union gives its callers.
+		var reason = result.Error switch
+		{
+			ConventionIdMissing => "missing",
+			ConventionIdTooLong => "too long",
+			ConventionIdMalformed => "malformed",
+		};
+
+		// Assert
+		await Assert.That(reason).IsEqualTo("malformed");
 	}
 
 	[Test]
@@ -107,7 +143,7 @@ public sealed class ConventionIdTests
 	public async Task Equality_GivenTwoIdsWithTheSameValue_AreEqual()
 	{
 		// Arrange
-		var first = ConventionId.Create("build-enforced");
+		var first = TestBuilder.ConventionId("build-enforced");
 		var second = ConventionId.Hydrate("build-enforced");
 
 		// Act
@@ -119,8 +155,8 @@ public sealed class ConventionIdTests
 	public async Task Equality_GivenTwoIdsWithDifferentValues_AreNotEqual()
 	{
 		// Arrange
-		var first = ConventionId.Create("build-enforced");
-		var second = ConventionId.Create("review-only");
+		var first = TestBuilder.ConventionId("build-enforced");
+		var second = TestBuilder.ConventionId("review-only");
 
 		// Act
 		// Assert
@@ -131,7 +167,7 @@ public sealed class ConventionIdTests
 	public async Task ToString_ReturnsTheValue()
 	{
 		// Arrange
-		var id = ConventionId.Create("build-enforced");
+		var id = TestBuilder.ConventionId("build-enforced");
 
 		// Act
 		var text = id.ToString();

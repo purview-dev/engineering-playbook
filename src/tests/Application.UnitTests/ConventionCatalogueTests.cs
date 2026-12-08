@@ -22,25 +22,31 @@ public sealed class ConventionCatalogueTests
 		var convention = TestBuilder.EnforcedConvention();
 
 		// Act
-		await catalogue.RegisterAsync(convention, cancellationToken);
+		var result = await catalogue.RegisterAsync(convention, cancellationToken);
 
 		// Assert
+		await Assert.That(result.IsSuccess).IsTrue();
 		repository.AddAsync(Any(), Any()).WasCalled(Times.Once);
 	}
 
 	[Test]
-	public async Task RegisterAsync_GivenAnAlreadyRegisteredConvention_Throws(CancellationToken cancellationToken)
+	public async Task RegisterAsync_GivenAnAlreadyRegisteredConvention_ReturnsAlreadyRegistered(
+		CancellationToken cancellationToken
+	)
 	{
 		// Arrange
 		var repository = CreateRepository();
 		repository.ExistsAsync(Any(), Any()).Returns(true);
 		var catalogue = CreateCatalogue(repository.Object);
+		var convention = TestBuilder.EnforcedConvention();
 
 		// Act
-		Task Act() => catalogue.RegisterAsync(TestBuilder.EnforcedConvention(), cancellationToken);
+		var result = await catalogue.RegisterAsync(convention, cancellationToken);
 
 		// Assert
-		await Assert.That(Act).Throws<InvalidOperationException>();
+		// The identifier in use travels with the error, so the caller can say which one.
+		await Assert.That(result.IsFailure).IsTrue();
+		await Assert.That(result.Error is ConventionAlreadyRegistered { Id: var id } && id == convention.Id).IsTrue();
 	}
 
 	[Test]
@@ -54,9 +60,7 @@ public sealed class ConventionCatalogueTests
 		var catalogue = CreateCatalogue(repository.Object);
 
 		// Act
-		await Assert
-			.That(async () => await catalogue.RegisterAsync(TestBuilder.EnforcedConvention(), cancellationToken))
-			.Throws<InvalidOperationException>();
+		_ = await catalogue.RegisterAsync(TestBuilder.EnforcedConvention(), cancellationToken);
 
 		// Assert
 		repository.AddAsync(Any(), Any()).WasNeverCalled();

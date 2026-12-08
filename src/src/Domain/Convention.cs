@@ -1,24 +1,26 @@
+using Purview.Results;
+
 namespace Purview.EngineeringPlaybook.Domain;
 
 /// <summary>
 /// A single engineering convention recorded by the playbook.
 /// </summary>
 /// <remarks>
-/// <see cref="EnforcedByBuild"/> is not decoration. A convention the build refuses to let you break and
-/// a convention a reviewer has to notice are different promises, and the playbook states which one it
-/// is making. See <c>docs/wiki/Home.md</c>.
+/// <see cref="Enforcement"/> is not decoration. A convention the build refuses to let you break and a
+/// convention a reviewer has to notice are different promises, and the playbook states which one it is
+/// making. See <c>docs/wiki/Home.md</c>.
 /// </remarks>
 public sealed record Convention
 {
 	/// <summary>The longest accepted title.</summary>
 	public const int MaxTitleLength = 120;
 
-	Convention(ConventionId id, string title, VerificationTier tier, bool enforcedByBuild)
+	Convention(ConventionId id, string title, VerificationTier tier, Enforcement enforcement)
 	{
 		Id = id;
 		Title = title;
 		Tier = tier;
-		EnforcedByBuild = enforcedByBuild;
+		Enforcement = enforcement;
 	}
 
 	/// <summary>The convention's stable identifier.</summary>
@@ -30,8 +32,11 @@ public sealed record Convention
 	/// <summary>The tier the convention is proved in.</summary>
 	public VerificationTier Tier { get; }
 
+	/// <summary>How the convention is kept true.</summary>
+	public Enforcement Enforcement { get; }
+
 	/// <summary>Whether the build refuses a change that breaks the convention.</summary>
-	public bool EnforcedByBuild { get; }
+	public bool EnforcedByBuild => Enforcement is EnforcedBy;
 
 	/// <summary>
 	/// Creates a convention, validating its title and normalising its surrounding whitespace.
@@ -39,30 +44,36 @@ public sealed record Convention
 	/// <param name="id">The convention's identifier.</param>
 	/// <param name="title">The one-line statement of the convention.</param>
 	/// <param name="tier">The tier the convention is proved in.</param>
-	/// <param name="enforcedByBuild">Whether the build refuses a change that breaks the convention.</param>
-	/// <returns>The validated convention.</returns>
-	/// <exception cref="ArgumentException">The title is empty or longer than <see cref="MaxTitleLength"/>.</exception>
-	public static Convention Create(ConventionId id, string title, VerificationTier tier, bool enforcedByBuild)
+	/// <param name="enforcement">How the convention is kept true.</param>
+	/// <returns>The validated convention, or why the title was rejected.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="id"/> or <paramref name="enforcement"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A rejected title is returned, because a person typed it; a <see langword="null"/> argument is
+	/// thrown, because only a bug passes one. That line — expected outcome or programming error — is the
+	/// one <c>Purview.Results</c> draws.
+	/// </remarks>
+	public static Result<Convention, ConventionError> Create(
+		ConventionId id,
+		string? title,
+		VerificationTier tier,
+		Enforcement enforcement
+	)
 	{
 		ArgumentNullException.ThrowIfNull(id);
+		ArgumentNullException.ThrowIfNull(enforcement);
 
 		if (string.IsNullOrWhiteSpace(title))
 		{
-			throw new ArgumentException("A convention needs a title.", nameof(title));
+			return new ConventionTitleMissing().AsFailure<Convention>();
 		}
 
 		var normalised = title.Trim();
-
 		if (normalised.Length > MaxTitleLength)
 		{
-			throw new ArgumentException(
-				$"A convention title cannot be longer than {MaxTitleLength} characters.",
-				nameof(title)
-			);
+			return new ConventionTitleTooLong(normalised.Length).AsFailure<Convention>();
 		}
 
-		// The title is valid and normalised, so construct the convention.
-		return new(id, normalised, tier, enforcedByBuild);
+		return new Convention(id, normalised, tier, enforcement);
 	}
 
 	/// <summary>
@@ -71,8 +82,8 @@ public sealed record Convention
 	/// <param name="id">The convention's identifier.</param>
 	/// <param name="title">The convention's title.</param>
 	/// <param name="tier">The tier the convention is proved in.</param>
-	/// <param name="enforcedByBuild">Whether the build refuses a change that breaks the convention.</param>
+	/// <param name="enforcement">How the convention is kept true.</param>
 	/// <returns>The convention.</returns>
-	public static Convention Hydrate(ConventionId id, string title, VerificationTier tier, bool enforcedByBuild) =>
-		new(id, title, tier, enforcedByBuild);
+	public static Convention Hydrate(ConventionId id, string title, VerificationTier tier, Enforcement enforcement) =>
+		new(id, title, tier, enforcement);
 }

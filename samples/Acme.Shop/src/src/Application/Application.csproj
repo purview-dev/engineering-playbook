@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<!--
+		Application: the use cases, and the ports they need (IOrderRepository). It may depend on Core,
+		Abstractions, Contracts and Shared - never on Persistence, which implements its port.
+	-->
+	<ItemGroup>
+		<ProjectReference Include="../Domain/Domain.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Purview.Unions" />
+	</ItemGroup>
+</Project>

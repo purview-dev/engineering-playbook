@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<!-- A shared testing project: the test packages, not the runner. Every test project references it. -->
+	<ItemGroup>
+		<ProjectReference Include="../../src/Domain/Domain.csproj" />
+	</ItemGroup>
+</Project>
