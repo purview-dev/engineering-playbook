@@ -37,6 +37,7 @@ implementation whose only job is to prove the conventions compile, run, and fail
 | `.config/purview-build.json` | Pipeline configuration: solution, test discovery, filter |
 | `.config/architecture-policy.json` | The dependency and naming policy the architecture tests read |
 | `.config/org-inventory.json` | Generated snapshot of every public repository at `main`; `just org-inventory` reports the drift |
+| `.github/workflows/org-harvest.yml` | Nightly: regenerates the snapshot, builds and tests, and opens a pull request when it changed |
 | `Justfile` | Supported local commands |
 | `package.json` | Authoritative version; the release reads it and nothing else |
 
@@ -92,6 +93,7 @@ build-time `.agents/` mirror outright. The skills CLI clones the git repository,
 | `skills/purview-org-harvest/` | which repository owns which convention, and how it is read at `main` before anything is adopted |
 | `skills/purview-component-compatibility/` | the lowest compatible dependency version for a published component, per target framework |
 | `skills/purview-central-package-management/` | how `Directory.Packages.props` is sorted, grouped and rationalised, and whether two packages may share a version property |
+| `skills/purview-estate-catalogue/` | every skill and package the estate publishes — read from purview.dev's inventory — and installing the skills of the projects a user selects, per project, never per skill |
 
 Every skill carries the `purview-` prefix: skills install into one flat directory per agent, shared with
 every skill a developer has installed from anywhere, so an unprefixed name collides and the loser is
@@ -163,6 +165,7 @@ just versions-check     # Directory.Packages.props against the four layout rules
 just versions-write     # sort every group, then report what still needs a decision
 just org-inventory      # drift between the organisation and .config/org-inventory.json
 just org-inventory-write # regenerate the snapshot; commit the diff with the harvest
+just estate             # list every project's skills and packages; --select <project> prints the install
 just samples            # build and run the standalone persistence sample
 just pipeline-pr        # restore, build, lint, test through the shared Purview.Build tool
 just scrub              # reset bin/obj, forced restore, build-server shutdown

@@ -20,6 +20,19 @@ and a commit SHA per repository. It is generated, never hand-edited.
 | `repositories[].agentGuidance` | The agent-facing files it publishes |
 | `repositories[].concerns` | The concerns it is best-in-class for |
 
+**The snapshot has one job: it is the offline record the citation test checks against.** It is not the
+estate's catalogue of what each project publishes. That catalogue already exists, and it is not here:
+purview.dev rebuilds from every project's own catalogue record and `skills/` folder — nightly, when
+anything upstream changed — and publishes every package and skill per project as `/inventory.json`,
+listed in its RFC 9727 API catalog at `/.well-known/api-catalog`. The `purview-estate-catalogue` skill
+reads that document. Keeping a second copy here, refreshed on a different schedule from different
+sources, would be two sources of truth for one fact, and the copy would be the one that drifts.
+
+Membership is the one thing the snapshot must not take from the site. The site's catalogue is curated —
+it lists an archived repository on purpose, and a repository is added to it by hand — while the
+citation test needs exactly the repositories that are public and unarchived right now, which only
+`gh repo list` can say.
+
 **Private repositories are inputs, never evidence.** They may inform a maintainer's judgement; they
 are never cited, never named and never recorded. Three mechanisms hold that line, and they fail in
 different places:
@@ -73,7 +86,8 @@ other's question produces an answer with a citation that does not support it.
 The [Documentation Convention](../foundations/Documentation-Convention.md) says a wiki lives in `docs/wiki`. Of the
 seventeen public repositories, thirteen do. `architests`, `value-objects` and `purview-dev.github.io`
 publish from `docs`, and `pm-skills` publishes no documentation folder at all, documenting itself
-through its eighteen skills.
+through its eighteen skills. (`pm-skills` has since added a `docs/wiki`; the snapshot records the
+current shape, and this paragraph records what the first harvest saw.)
 
 That is not seventeen repositories getting a rule wrong; it is one repository's shape written down as if
 it were universal. What the rule actually requires is that the documentation lives with the code, as
@@ -89,8 +103,11 @@ page now says so, and names each deviation rather than pretending the rule was f
 | No published file names a repository the snapshot does not contain | `OrgInventoryTests` |
 | Every skill declares the repository that publishes it | `OrgInventoryTests` |
 | The script drops a private repository, refuses a private entry, and reads a BOM'd file | `InventoryScriptTests` |
+| A narrowed run reports drift for its repository only, and a repository that left is dropped on write | `InventoryScriptTests` |
+| The estate catalogue finds purview.dev's inventory through the API catalog, falls back honestly, and selects by project only | `EstateCatalogueTests` |
 | A page is reachable from the navigation, and its fences declare a language | `DocumentationTests` |
-| The snapshot is current, and the analysis actually read `main` | **Review obligation** |
+| The snapshot is regenerated, built and tested every night, and a change arrives as a pull request | `.github/workflows/org-harvest.yml` |
+| The snapshot is current, and the analysis actually read `main` | **Review obligation** — the nightly pull request makes it one to read rather than one to remember |
 
 `InventoryScriptTests` runs the script itself as a subprocess — `node`, the script, arguments, no
 shell — so the same assertions execute on Windows and on Linux, which is the point: the tooling is one
@@ -115,6 +132,28 @@ enforced by a test that runs later: failing the build on an old `fetchedAt` fail
 on a Tuesday, for a file they did not touch. So `just org-inventory` reports the drift and says when
 the snapshot passed thirty days, and a reviewer decides.
 
+### The nightly harvest
+
+`.github/workflows/org-harvest.yml` runs at 03:17 UTC every night and on demand — an hour after
+purview.dev's own upstream refresh at 02:23, so the two read the same night's organisation. It prints the
+drift, regenerates the snapshot, restores the tools, runs the unit suite and the formatting
+check, and — only when something other than `fetchedAt` changed — opens or updates one pull request on
+the `chore/org-harvest` branch, with the drift report as its body.
+
+Three properties are deliberate:
+
+- **It is also the scheduled build.** The suite runs every night whether or not the snapshot changed,
+  so a break caused by something outside this repository surfaces the next morning rather than on the
+  next unrelated pull request. A failing run opens no pull request; the failed run is the signal.
+- **It never merges.** Whether a new repository, a rename or a new skill changes a rule is a
+  decision, and the pull request is where a person makes it.
+- **It needs a token to be mergeable.** A pull request opened with `GITHUB_TOKEN` does not trigger
+  other workflows, so the required `PR` check would never report. The workflow uses the
+  `ORG_HARVEST_TOKEN` secret — a GitHub App installation token or a fine-grained token with contents and
+  pull-requests write on this repository — and falls back to `GITHUB_TOKEN`, which still opens the pull
+  request but leaves a maintainer to trigger the gate by pushing to the branch. The fallback also
+  requires the repository setting that allows GitHub Actions to create pull requests.
+
 The snapshot also trails this repository by one merge, by construction. It records the remote's SHA,
 and a change is not on `main` until it is merged, so this repository's own row is always one commit
 behind its tip. Regenerating the snapshot is part of merging a harvest, not part of making one.
@@ -129,7 +168,7 @@ behind its tip. Regenerating the snapshot is part of merging a harvest, not part
 - **A platform.** Commit the snapshot, generate it with a script, and assert in a test that the
   repositories your documentation names are in it. That test is cheap, offline, and the only rule
   here that can be enforced without a network call — which is why it is the one worth automating
-  first.
+  first. Schedule the regeneration once more than one person depends on the snapshot being current.
 
 ## See also
 

@@ -26,7 +26,9 @@ public sealed partial class OrgInventoryTests
 	[GeneratedRegex(@"(?:github\.com|raw\.githubusercontent\.com)/purview-dev/(?<repo>[A-Za-z0-9._-]+)")]
 	private static partial Regex RepositoryUrlPattern();
 
-	[GeneratedRegex(@"(?<![A-Za-z0-9._/-])purview-dev/(?<repo>[A-Za-z0-9._-]+)")]
+	// `@` is excluded as well: `@purview-dev/astroc4` is an npm package in the organisation's scope,
+	// not a repository, and the package and repository names do not have to match.
+	[GeneratedRegex(@"(?<![A-Za-z0-9._/@-])purview-dev/(?<repo>[A-Za-z0-9._-]+)")]
 	private static partial Regex RepositoryNamePattern();
 
 	[GeneratedRegex(@"^[0-9a-f]{40}$")]

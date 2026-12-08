@@ -24,9 +24,10 @@ links first. A wiki with one page needs no folders; add a folder when a topic ha
 pages that a flat list stops being readable.
 
 **Scope.** This is the layout of a repository whose documentation is published, and `docs/wiki` is the
-folder this playbook publishes from. Of the seventeen public repositories in the organisation, thirteen
-use `docs/wiki`; `architests`, `value-objects` and `purview-dev.github.io` publish from `docs`, and
-`pm-skills` publishes no documentation folder at all, documenting itself through its skills. What the
+folder this playbook publishes from. At the last harvest every public repository publishes
+documentation, most of them from `docs/wiki`; `architests`, `value-objects` and `purview-dev.github.io`
+publish from `docs`. `.config/org-inventory.json` records each repository's folder, so the count is read
+there rather than restated here. What the
 rule requires is the part those repositories share: the documentation lives with the code it describes,
 as Markdown, with its navigation in the folder beside it. The folder name is the part that varies. Some
 repositories still carry a site configuration file from before the portal read Markdown directly; it is

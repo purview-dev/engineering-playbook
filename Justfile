@@ -127,6 +127,11 @@ org-inventory-write *args:
     echo "Rewriting {{ BLUE }}.config/org-inventory.json{{ NORMAL }}..."
     node skills/purview-org-harvest/scripts/inventory.mjs --write {{ args }}
 
+# Lists every project's skills and packages; --select <project> prints its install, --install runs it
+[group('Organisation')]
+estate *args:
+    node skills/purview-estate-catalogue/scripts/catalogue.mjs {{ args }}
+
 # -----------------------------------------------------------------------------
 # Dependencies
 # -----------------------------------------------------------------------------

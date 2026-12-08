@@ -2,10 +2,10 @@
 name: purview-org-harvest
 description: >-
   Use when a Purview repository's conventions may have fallen behind the organisation -
-  inventorying every public purview-dev repository at main, deciding which repository is
-  best-in-class for each concern before adopting anything, and recording the result in a dated
-  snapshot. Always reads the remote: a local clone is a cache, and it may be stale, renamed or
-  missing entirely.
+  inventorying every public purview-dev repository at main with its skills and packages, deciding
+  which repository is best-in-class for each concern before adopting anything, and recording the
+  result in a dated snapshot and the estate catalogue. Always reads the remote: a local clone is a
+  cache, and it may be stale, renamed or missing entirely.
 license: MIT
 metadata:
   author: Purview-Dev
@@ -15,7 +15,7 @@ metadata:
 
 # Purview organisation harvest
 
-Seventeen public repositories, each with its own wiki, its own `skills/` folder and its own `AGENTS.md`.
+Every public purview-dev repository has its own wiki, its own `skills/` folder and its own `AGENTS.md`.
 They are not equally up to date, and the one you have cloned is not necessarily the one that has the
 answer. Two failures follow, and this skill exists to prevent both.
 
@@ -84,16 +84,24 @@ authentication, and it runs the same on Windows and on a Linux agent — it is N
 so there is no PowerShell edition and no Bash edition to keep in step. It writes
 `.config/org-inventory.json` in the repository you run it from — generated, never hand-edited.
 
-To inspect a decision without a network call, replay a recorded harvest with `--from` and `--details`.
-That is the same script, not a variant, so what you review is what runs.
+The snapshot is the offline record a citation test checks names against — membership, the commit each
+claim was read at, the docs folder and the skill folders. It is **not** the catalogue of what each
+project publishes: purview.dev publishes that as `/inventory.json`, listed in its API catalog, and the
+`purview-estate-catalogue` skill reads it there. Do not grow the snapshot into a second copy of it.
+
+In purview-dev/engineering-playbook, `.github/workflows/org-harvest.yml` runs this nightly, builds and
+tests against the result, and opens a pull request when anything but the timestamp changed. That makes
+the snapshot's currency a pull request to review rather than a command to remember.
+
+To inspect a decision without a network call, replay a recorded harvest with `--from` and `--details`. That is the same script, not a variant, so what you review is what runs.
 
 ## 4. Harvest in two tiers
 
-Seventeen repositories is not a reading list; it is a budget. Two tiers keep it affordable.
+The whole organisation is not a reading list; it is a budget. Two tiers keep it affordable.
 
 | Tier | Call | Answers |
 | -- | -- | -- |
-| 1 — shape | `gh api repos/purview-dev/<repo>/git/trees/main?recursive=1`, for all seventeen | Which folders exist, how many pages the wiki has, whether `skills/` is authored, whether `AGENTS.md` exists. Cheap enough for everything. |
+| 1 — shape | `gh api repos/purview-dev/<repo>/git/trees/main?recursive=1`, for every repository | Which folders exist, how many pages the wiki has, whether `skills/` is authored, whether `AGENTS.md` exists. Cheap enough for everything. |
 | 2 — content | `gh api -H 'Accept: application/vnd.github.raw' repos/purview-dev/<repo>/contents/<path>`, **only for the owner of the concern** | What the convention actually says. |
 
 Tier 1 tells you where the evidence is. Tier 2 reads it, in the one repository that wrote it down.
@@ -192,6 +200,7 @@ which makes it folklore with a citation they cannot follow.
 ## See also
 
 - `references/best-in-class.md` — which repository owns which concern, and where to read it
+- `purview-estate-catalogue` — every project's skills and packages, and installing them by project
 - `references/harvest-commands.md` — the `gh` invocations, and the trap in each one
 - `purview-engineering-principles` — the conventions themselves, once you know which owner to read
 - `purview-architecture` — the project-shape decisions a harvest most often touches

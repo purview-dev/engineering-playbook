@@ -18,15 +18,17 @@ regenerated rather than trusted.
 | TypeScript contracts generated from C# | `zodsharp` | `docs/wiki`, `skills/purview-zodsharp-*` |
 | Logging, tracing, metrics | `telemetry-sourcegenerator` | `docs/wiki`, `skills/purview-telemetry-*` |
 | Event streams and event storage | `event-sourcing` | `docs/wiki` — **no skills folder** |
-| Operation outcomes without exceptions | `results` | `docs/wiki`, `skills/purview-results-*` |
+| Operation outcomes without exceptions, and error unions | `results` | `docs/wiki`, `skills/purview-results-*` |
+| Value unions that do not box: `[GenerateUnion]` | `unions` | `docs/wiki` (`Union-Design.md`, `Performance.md`), `skills/purview-unions-*` |
 | Validated identity types | `value-objects` | `docs` — **no `docs/wiki`** |
 | Aspire hosting resources | `aspire-resourcekit` | `docs/wiki`, `skills/purview-resourcekit-*` |
 | Architecture diagrams generated from source | `aspirec4` | `docs/wiki`, `skills/purview-aspirec4-*` |
 | LikeC4 diagrams inside an Astro or Starlight site | `astroc4` | `docs/wiki`, `skills/purview-astroc4-*` — an npm package, not .NET |
 | Source generator authoring | `sourcegenerator-framework` | `docs/wiki`, `skills/purview-sourcegenerator-*` |
-| Skill-set design, and the dated-snapshot pattern | `pm-skills` | `skills/pm-*` — **no documentation folder at all** |
+| Skill-set design, and the dated-snapshot pattern | `pm-skills` | `docs/wiki`, `skills/pm-*` |
 | OpenAPI generated from XML comments | `openapi-xmlcomments` | `docs/wiki`, `skills/purview-openapi-xmlcomments-*` |
-| The reusable conventions themselves | `engineering-playbook` | `docs/wiki`, `skills/purview-*` |
+| The reusable conventions themselves, the solution blueprint, closed-set modelling | `engineering-playbook` | `docs/wiki`, `skills/purview-*` |
+| Which skills and packages the whole estate publishes | `purview-dev.github.io` | `https://purview.dev/inventory.json`, listed in `/.well-known/api-catalog`; read by this repository's `purview-estate-catalogue` skill |
 | The public project catalogue | `purview-dev.github.io` | `src/src/data/projects/*.yml` |
 
 `purview-dev.github.io` is the catalogue, and a catalogue is an index rather than a membership list:
@@ -55,6 +57,13 @@ running Aspire resource graph; `astroc4` owns putting a `.c4` model inside an As
 the fence transform and the LikeC4 syntax highlighting. A question about the .NET host is `aspirec4`; a
 question about the documentation site is `astroc4`, which is the one owner here that is not a .NET
 package, so it is read for its TypeScript conventions rather than for its MSBuild ones.
+
+**`unions`, `results` and `engineering-playbook` all touch C# 15 unions.** `unions` owns the generator
+and the non-boxing shape — what `[GenerateUnion]` emits and what its `UNI` diagnostics mean. `results`
+owns turning an error union into a `Result` — `[GenerateResult]` and its `RSG` diagnostics. The playbook
+owns the choice between them: whether a closed set is an `enum`, a `closed` hierarchy, the `union`
+keyword or `[GenerateUnion]`, and why. A question about a diagnostic goes to the package that emits it;
+a question about which shape to use goes to the playbook's closed-sets page.
 
 ## Reading a repository you have not cloned
 

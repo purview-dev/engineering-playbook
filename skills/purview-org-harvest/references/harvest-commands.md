@@ -92,7 +92,8 @@ It resolves the snapshot path from `git rev-parse --show-toplevel`, so it writes
 you are standing in rather than into the one the script was installed from. That is what lets another
 repository adopt it unchanged.
 
-`--repo` merges on write, so reading one repository does not erase the other sixteen.
+`--repo` merges on write, so reading one repository does not erase the others, and a narrowed `--print`
+reports drift for the named repository only rather than calling every other one gone.
 
 ## Replaying a harvest, with no network
 
