@@ -147,16 +147,51 @@ Three properties are deliberate:
   next unrelated pull request. A failing run opens no pull request; the failed run is the signal.
 - **It never merges.** Whether a new repository, a rename or a new skill changes a rule is a
   decision, and the pull request is where a person makes it.
-- **It needs a token to be mergeable.** A pull request opened with `GITHUB_TOKEN` does not trigger
-  other workflows, so the required `PR` check would never report. The workflow uses the
-  `ORG_HARVEST_TOKEN` secret — a GitHub App installation token or a fine-grained token with contents and
-  pull-requests write on this repository — and falls back to `GITHUB_TOKEN`, which still opens the pull
-  request but leaves a maintainer to trigger the gate by pushing to the branch. The fallback also
-  requires the repository setting that allows GitHub Actions to create pull requests.
+- **It needs an identity, not a stored token, to be mergeable.** A pull request opened with
+  `GITHUB_TOKEN` does not trigger other workflows, so the required `PR` check would never report. The
+  workflow opens it as a GitHub App installed on this repository, minting an installation token with
+  `actions/create-github-app-token` from the job's OIDC token — the App is private, owned by
+  `purview-dev`, and its trust policy matches this workflow
+  ([the action's OIDC section](https://github.com/actions/create-github-app-token#create-a-token-using-github-actions-oidc)).
+  Its client id is the repository variable `ORG_HARVEST_CLIENT_ID`, not a secret: an installation
+  token expires within the hour, so nothing is stored, and none is minted on a night when nothing
+  other than `fetchedAt` changed. There is no fallback to `GITHUB_TOKEN`: it cannot open a mergeable
+  pull request, so a failed mint is a red run, and the red run is the signal.
 
 The snapshot also trails this repository by one merge, by construction. It records the remote's SHA,
 and a change is not on `main` until it is merged, so this repository's own row is always one commit
 behind its tip. Regenerating the snapshot is part of merging a harvest, not part of making one.
+
+#### The App the harvest authenticates as
+
+Workload federation is how a workflow authenticates as an App without a stored private key, and its
+prerequisites are the App's: private ("Only on this account"), owned by the organisation, and with a
+trust policy that matches this workflow
+([creating the policy](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/creating-a-workload-federation-policy-for-a-github-app),
+[the workflow side](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/workload-federation-in-github-apps)).
+What this repository requires, in the order a person sets it up:
+
+1. Register the App in `purview-dev` with visibility **Only on this account** and no webhook. A
+   public or personally owned App cannot federate.
+2. Grant the repository permissions **Contents**, **Pull requests** and **Issues** read and write:
+   the first pushes the branch, the second opens and updates the pull request, the third applies the
+   `harvest` label.
+3. Install it on `engineering-playbook` and on nothing else.
+4. Add one workload federation policy: repository `engineering-playbook`, workflow
+   `.github/workflows/org-harvest.yml`, branch `main`, events `schedule` and `workflow_dispatch`.
+5. Store the App's **client** id — not its App id — as the repository variable
+   `ORG_HARVEST_CLIENT_ID`. It is a variable rather than a secret because a client id is not a
+   credential; the credential is the OIDC token, minted per run.
+6. Create the `harvest` label, which every pull request the harvest opens carries.
+
+A policy trusts one workflow file in one repository on one branch — matched against `workflow_ref`,
+`repository` and `ref` — and an App has at most ten of them. `org-harvest.yml` is the top-level
+workflow, so no `job_workflow_ref` condition is needed. The mint step requests exactly the three
+write permissions above, so a wider grant to the App later does not widen what the run can do.
+
+The failure is loud: a run whose OIDC token matches no policy fails the mint step with
+`401 Federated credential authentication failed` and opens no pull request, and the red run is the
+signal.
 
 ## At your scale
 

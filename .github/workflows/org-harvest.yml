@@ -21,9 +21,11 @@ on:
     - cron: "17 3 * * *"
   workflow_dispatch:
 
+# The pull request is opened as a GitHub App, so the repository token needs only what the checkout
+# and the drift report read, plus the OIDC token the App exchange is authenticated by.
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+  id-token: write
 
 concurrency:
   group: org-harvest
@@ -109,15 +111,31 @@ jobs:
           } > "$RUNNER_TEMP/body.md"
 
       # A pull request opened with GITHUB_TOKEN does not trigger other workflows, so pr.yml - the
-      # required check - would never report and the pull request could never merge. ORG_HARVEST_TOKEN
-      # (a GitHub App installation token or a fine-grained token with contents and pull-requests write
-      # on this repository) is what lets the PR gate run. Without it the fallback still opens the pull
-      # request, and a maintainer re-runs the gate by pushing to the branch.
+      # required check - would never report and the pull request could never merge. The pull request
+      # is opened as a GitHub App installed on this repository instead: the App is private, owned by
+      # purview-dev, trusts this workflow, and needs contents, pull requests and issues write. Its
+      # client id is a variable rather than a secret - the App exchanges the job's OIDC token for an
+      # installation token, which expires within the hour and so is minted here rather than stored.
+      # The repository holds no token of any kind. Without the App the mint fails and the run is red:
+      # there is no fallback to GITHUB_TOKEN, because that fallback cannot open a mergeable pull
+      # request.
+      - name: Mint the harvest token
+        id: token
+        if: steps.change.outputs.changed == 'true'
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.ORG_HARVEST_CLIENT_ID }}
+          # Only what the branch, the pull request and its label need, so a wider grant to the App
+          # later does not widen what this run can do.
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+
       - name: Open or update the pull request
         if: steps.change.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
-          token: ${{ secrets.ORG_HARVEST_TOKEN || github.token }}
+          token: ${{ steps.token.outputs.token }}
           branch: chore/org-harvest
           delete-branch: true
           add-paths: .config/org-inventory.json
