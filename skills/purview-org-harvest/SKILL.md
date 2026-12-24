@@ -90,8 +90,8 @@ project publishes: purview.dev publishes that as `/inventory.json`, listed in it
 `purview-estate-catalogue` skill reads it there. Do not grow the snapshot into a second copy of it.
 
 In purview-dev/engineering-playbook, `.github/workflows/org-harvest.yml` runs this nightly, builds and
-tests against the result, and opens a pull request when anything but the timestamp changed. That makes
-the snapshot's currency a pull request to review rather than a command to remember.
+tests against the result, opens a pull request when anything but the timestamp changed, and enables
+auto-merge on it, so the required check is what lets the snapshot move rather than a person.
 
 To inspect a decision without a network call, replay a recorded harvest with `--from` and `--details`. That is the same script, not a variant, so what you review is what runs.
 
