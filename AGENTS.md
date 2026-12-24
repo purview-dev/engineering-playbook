@@ -38,7 +38,7 @@ implementation whose only job is to prove the conventions compile, run, and fail
 | `.config/purview-build.json` | Pipeline configuration: solution, test discovery, filter |
 | `.config/architecture-policy.json` | The dependency and naming policy the architecture tests read |
 | `.config/org-inventory.json` | Generated snapshot of every public repository at `main`; `just org-inventory` reports the drift |
-| `.github/workflows/org-harvest.yml` | Nightly: regenerates the snapshot, builds and tests, and opens a pull request when it changed |
+| `.github/workflows/org-harvest.yml` | Nightly: regenerates the snapshot, builds and tests, opens a pull request when it changed, and enables auto-merge on it |
 | `Justfile` | Supported local commands |
 | `package.json` | Authoritative version; the release reads it and nothing else |
 

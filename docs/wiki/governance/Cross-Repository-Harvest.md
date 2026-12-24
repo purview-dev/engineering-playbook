@@ -106,8 +106,8 @@ page now says so, and names each deviation rather than pretending the rule was f
 | A narrowed run reports drift for its repository only, and a repository that left is dropped on write | `InventoryScriptTests` |
 | The estate catalogue finds purview.dev's inventory through the API catalog, falls back honestly, and selects by project only | `EstateCatalogueTests` |
 | A page is reachable from the navigation, and its fences declare a language | `DocumentationTests` |
-| The snapshot is regenerated, built and tested every night, and a change arrives as a pull request | `.github/workflows/org-harvest.yml` |
-| The snapshot is current, and the analysis actually read `main` | **Review obligation** — the nightly pull request makes it one to read rather than one to remember |
+| The snapshot is regenerated, built and tested every night, and a change arrives as a pull request that merges itself when the suite passes | `.github/workflows/org-harvest.yml` |
+| The analysis actually read `main` | **Review obligation** — the nightly pull request is the record of the drift that was applied |
 
 `InventoryScriptTests` runs the script itself as a subprocess — `node`, the script, arguments, no
 shell — so the same assertions execute on Windows and on Linux, which is the point: the tooling is one
@@ -138,15 +138,18 @@ the snapshot passed thirty days, and a reviewer decides.
 purview.dev's own upstream refresh at 02:23, so the two read the same night's organisation. It prints the
 drift, regenerates the snapshot, restores the tools, runs the unit suite and the formatting
 check, and — only when something other than `fetchedAt` changed — opens or updates one pull request on
-the `chore/org-harvest` branch, with the drift report as its body.
+the `chore/org-harvest` branch, with the drift report as its body, and enables auto-merge on it.
 
 Three properties are deliberate:
 
 - **It is also the scheduled build.** The suite runs every night whether or not the snapshot changed,
   so a break caused by something outside this repository surfaces the next morning rather than on the
   next unrelated pull request. A failing run opens no pull request; the failed run is the signal.
-- **It never merges.** Whether a new repository, a rename or a new skill changes a rule is a
-  decision, and the pull request is where a person makes it.
+- **It merges through the gate, never around it.** Auto-merge is enabled on the pull request, so
+  GitHub merges it when `Build and test / Build` reports and not before; a red suite leaves it open,
+  and the workflow itself never calls a merge. Whether a new repository, a rename or a new skill
+  changes a convention is still a decision — it is made in the pull request that changes the rule,
+  not in the nightly one, which only records what the organisation reports.
 - **It needs an identity, not a stored token, to be mergeable.** A pull request opened with
   `GITHUB_TOKEN` does not trigger other workflows, so the required `PR` check would never report. The
   workflow opens it as a GitHub App installed on this repository, minting an installation token with
@@ -174,8 +177,8 @@ What this repository requires, in the order a person sets it up:
 1. Register the App in `purview-dev` with visibility **Only on this account** and no webhook. A
    public or personally owned App cannot federate.
 2. Grant the repository permissions **Contents**, **Pull requests** and **Issues** read and write:
-   the first pushes the branch, the second opens and updates the pull request, the third applies the
-   `harvest` label.
+   the first pushes the branch, the second opens and updates the pull request and enables
+   auto-merge on it, the third applies the `harvest` label.
 3. Install it on `engineering-playbook` and on nothing else.
 4. Add one workload federation policy: repository `engineering-playbook`, workflow
    `.github/workflows/org-harvest.yml`, branch `main`, events `schedule` and `workflow_dispatch`.
@@ -183,6 +186,8 @@ What this repository requires, in the order a person sets it up:
    `ORG_HARVEST_CLIENT_ID`. It is a variable rather than a secret because a client id is not a
    credential; the credential is the OIDC token, minted per run.
 6. Create the `harvest` label, which every pull request the harvest opens carries.
+7. Turn on **Allow auto-merge** in the repository's general settings. Without it GitHub refuses
+   `gh pr merge --auto` and the run is red at the auto-merge step.
 
 A policy trusts one workflow file in one repository on one branch — matched against `workflow_ref`,
 `repository` and `ref` — and an App has at most ten of them. `org-harvest.yml` is the top-level
