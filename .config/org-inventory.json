@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"org": "purview-dev",
 	"branch": "main",
-	"fetchedAt": "2026-12-24T11:48:05Z",
+	"fetchedAt": "2026-12-25T10:44:23Z",
 	"repositories": [
 		{
 			"name": "architests",
@@ -178,8 +178,8 @@
 			"name": "engineering-playbook",
 			"visibility": "public",
 			"archived": false,
-			"commitSha": "350fc092fa804952cb33abc5402d4e52aa283759",
-			"pushedAt": "2026-12-24T11:46:27Z",
+			"commitSha": "0cfb336b1856111d322e02dd49b603905c6d8fec",
+			"pushedAt": "2026-12-24T11:56:38Z",
 			"docsDir": "docs/wiki",
 			"docsPages": 4,
 			"skills": [
@@ -247,8 +247,8 @@
 			"name": "pm-skills",
 			"visibility": "public",
 			"archived": false,
-			"commitSha": "da82c72e3e560393abd22d005d84f921f211bebd",
-			"pushedAt": "2026-12-23T08:11:50Z",
+			"commitSha": "8b994a06f42dbc47dc717364539c939fb5c6f733",
+			"pushedAt": "2026-12-24T17:17:21Z",
 			"docsDir": "docs/wiki",
 			"docsPages": 2,
 			"skills": [
