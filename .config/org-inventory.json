@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"org": "purview-dev",
 	"branch": "main",
-	"fetchedAt": "2026-12-26T10:13:34Z",
+	"fetchedAt": "2026-12-27T10:27:23Z",
 	"repositories": [
 		{
 			"name": "architests",
@@ -55,8 +55,8 @@
 			"name": "aspirec4",
 			"visibility": "public",
 			"archived": false,
-			"commitSha": "269d34f424a094225107d9cd613258f8ad5ff483",
-			"pushedAt": "2026-12-11T23:42:15Z",
+			"commitSha": "daee6c7e784bef2c7b4e11d6bb09d6c5af9b0e09",
+			"pushedAt": "2026-12-26T17:03:21Z",
 			"docsDir": "docs/wiki",
 			"docsPages": 8,
 			"skills": [
@@ -178,8 +178,8 @@
 			"name": "engineering-playbook",
 			"visibility": "public",
 			"archived": false,
-			"commitSha": "000a0053c28b8026342e366f3553822a706129d9",
-			"pushedAt": "2026-12-25T10:46:54Z",
+			"commitSha": "bcdc6bb599312b0fc04bcf97e7885b874cbf1336",
+			"pushedAt": "2026-12-26T10:15:46Z",
 			"docsDir": "docs/wiki",
 			"docsPages": 4,
 			"skills": [
@@ -247,8 +247,8 @@
 			"name": "pm-skills",
 			"visibility": "public",
 			"archived": false,
-			"commitSha": "2db572869f60e76954ff5effe1db2fdb00638ffc",
-			"pushedAt": "2026-12-26T10:09:54Z",
+			"commitSha": "bc1161ef4937c1650c082e068563620597c5ff42",
+			"pushedAt": "2026-12-26T19:21:24Z",
 			"docsDir": "docs/wiki",
 			"docsPages": 2,
 			"skills": [
@@ -434,8 +434,8 @@
 			"name": "value-objects",
 			"visibility": "public",
 			"archived": false,
-			"commitSha": "7bdb1b14ae94d1d40d04975e950fb43c7bf63bee",
-			"pushedAt": "2026-11-25T15:59:02Z",
+			"commitSha": "486bff7685f6cb2463501a9d5fcd3d0af25b2121",
+			"pushedAt": "2026-12-26T16:44:03Z",
 			"docsDir": "docs",
 			"docsPages": 6,
 			"skills": [
